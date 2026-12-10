@@ -136,7 +136,7 @@ export function PersonDrawer({
   const illustrativeAnnualPayroll = entry.totalEmployees * 85_000;
   const totalTeamNw = entry.members.reduce((acc, m) => acc + m.forbesNetWorthUsd, 0);
 
-  const shareUrl = `${window.location.origin}${window.location.pathname}#person/${encodeURIComponent(
+  const shareUrl = `${window.location.origin}${window.location.pathname}?person=${encodeURIComponent(
     entry.id,
   )}`;
   const primaryCompany = entry.attributions[0]?.companyName ?? 'public markets';

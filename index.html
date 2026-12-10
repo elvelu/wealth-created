@@ -10,6 +10,7 @@
     />
     <link rel="canonical" href="https://wealthcreatedforothers.com/" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preload" href="./data/wealth-index.json" as="fetch" crossorigin="anonymous" />
 
     <!-- Open Graph / Social Share Card -->
     <meta property="og:type" content="website" />
@@ -31,6 +32,48 @@
       content="Not what they kept. What they built for everyone else. Inspired by Jeff Bezos & David Senra's Founders Podcast."
     />
     <meta name="twitter:image" content="https://wealthcreatedforothers.com/og-image.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "Wealth Created for Others — The Counter-Forbes Index",
+            "url": "https://wealthcreatedforothers.com/",
+            "description": "Ranking S&P 500 and Nasdaq-100 founders and builders by public equity wealth created for outside shareholders rather than personal net worth kept."
+          },
+          {
+            "@type": "Dataset",
+            "name": "Wealth Created for Others Index Dataset",
+            "description": "Daily updated dataset cross-referencing S&P 500 and Nasdaq-100 public companies with Forbes Real-Time Billionaires holdings, direct employment, revenue, and historical time series.",
+            "url": "https://wealthcreatedforothers.com/#open-data",
+            "keywords": [
+              "Wealth Created for Others",
+              "Counter-Forbes Index",
+              "Jeff Bezos",
+              "David Senra",
+              "Founders Podcast",
+              "S&P 500",
+              "Nasdaq-100",
+              "Public Equity"
+            ],
+            "distribution": [
+              {
+                "@type": "DataDownload",
+                "encodingFormat": "application/json",
+                "contentUrl": "https://wealthcreatedforothers.com/data/wealth-index.json"
+              },
+              {
+                "@type": "DataDownload",
+                "encodingFormat": "application/json",
+                "contentUrl": "https://wealthcreatedforothers.com/data/history.json"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

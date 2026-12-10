@@ -56,8 +56,12 @@ export function App() {
         setData(json);
         setLoading(false);
 
+        const params = new URLSearchParams(window.location.search);
+        const queryPerson = params.get('person');
         const hash = window.location.hash;
-        if (hash.startsWith('#person/')) {
+        if (queryPerson) {
+          setSelectedId(queryPerson);
+        } else if (hash.startsWith('#person/')) {
           const target = decodeURIComponent(hash.slice('#person/'.length));
           setSelectedId(target);
         }
@@ -129,14 +133,19 @@ export function App() {
   }, [allEntries, selectedId]);
 
   const handleSelectEntry = (entry: DisplayEntry | null) => {
+    const url = new URL(window.location.href);
     if (entry) {
       setSelectedId(entry.id);
-      window.history.replaceState(null, '', `#person/${encodeURIComponent(entry.id)}`);
+      url.searchParams.set('person', entry.id);
+      url.hash = '';
+      window.history.replaceState(null, '', url.toString());
     } else {
       setSelectedId(null);
-      if (window.location.hash.startsWith('#person/')) {
-        window.history.replaceState(null, '', '#leaderboard');
+      url.searchParams.delete('person');
+      if (url.hash.startsWith('#person/')) {
+        url.hash = '';
       }
+      window.history.replaceState(null, '', url.toString());
     }
   };
 
