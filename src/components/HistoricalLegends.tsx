@@ -9,6 +9,13 @@ const LEGENDS = [
     note: 'Passed away in 2011; owned ~0.5% of Apple at death while unlocking trillions for outside investors & app ecosystems. (Laurene Powell Jobs appears under Family / Heir.)',
   },
   {
+    name: 'Warren Buffett',
+    company: 'Berkshire Hathaway',
+    ticker: 'BRK.B',
+    stat: '$1.2T+ public market cap',
+    note: 'Passed away in Dec 2026; took over a struggling textile mill in 1965 and compounded $1.2T+ for outside shareholders while donating virtually his entire stake.',
+  },
+  {
     name: 'Sam Walton',
     company: 'Walmart Inc.',
     ticker: 'WMT',
@@ -43,7 +50,7 @@ export function HistoricalLegends() {
           </span>
         </div>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {LEGENDS.map((item) => (
             <div
               key={item.name}

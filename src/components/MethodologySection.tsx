@@ -150,6 +150,10 @@ export function MethodologySection({ summary }: MethodologySectionProps) {
                   <em>Laurene Powell Jobs</em> appears via inherited stake)
                 </li>
                 <li>
+                  • <strong>Warren Buffett</strong> (Berkshire Hathaway — $1.2T+ public wealth
+                  created; passed away Dec 2026)
+                </li>
+                <li>
                   • <strong>Sam Walton</strong> (Walmart — ~$800B+ public wealth created;{' '}
                   <em>Walton heirs</em> appear under Family / Heir)
                 </li>
