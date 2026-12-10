@@ -1,6 +1,6 @@
-import { Quote, TrendingUp, Users, Layers, ShieldCheck } from 'lucide-react';
-import { formatCurrencyCompact, formatEmployees, formatMultiplier } from '../utils/format';
-import type { CaptureBasis, GroupingMode, RoleFilter } from '../types/wealth';
+import { Quote, TrendingUp, Users, Layers, ShieldCheck, ExternalLink } from 'lucide-react';
+import { formatCurrencyCompact, formatEmployees, formatMultiplier, formatPercent } from '../utils/format';
+import type { AmazonLiveSnapshot, CaptureBasis, GroupingMode, RoleFilter } from '../types/wealth';
 
 interface HeroThesisProps {
   totalWealthCreated: number;
@@ -11,6 +11,7 @@ interface HeroThesisProps {
   roleFilter: RoleFilter;
   captureBasis: CaptureBasis;
   groupingMode: GroupingMode;
+  amazonSnapshot: AmazonLiveSnapshot | null;
 }
 
 export function HeroThesis({
@@ -22,6 +23,7 @@ export function HeroThesis({
   roleFilter,
   captureBasis,
   groupingMode,
+  amazonSnapshot,
 }: HeroThesisProps) {
   const scopeLabel =
     roleFilter === 'founders'
@@ -40,9 +42,15 @@ export function HeroThesis({
         <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
           {/* Left Editorial Thesis */}
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-sm border border-[#0B7A5C]/25 bg-white px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#0B7A5C]">
+            <a
+              href="https://www.davidsenra.com/episode/tobi-lutke-2"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-sm border border-[#0B7A5C]/25 bg-white px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#0B7A5C] hover:border-[#0B7A5C] transition-colors"
+            >
               Inspired by Jeff Bezos &amp; David Senra&apos;s Founders Podcast
-            </div>
+              <ExternalLink className="h-3 w-3" />
+            </a>
             <h2 className="mt-3 font-serif text-3xl font-bold leading-[1.12] tracking-tight text-[#111111] sm:text-4xl lg:text-[2.6rem]">
               Not what they kept.
               <br />
@@ -50,10 +58,17 @@ export function HeroThesis({
             </h2>
             <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#3F3F3C]">
               Standard rich lists rank founders solely by the fraction of equity sitting in their own
-              accounts. As Jeff Bezos explained — and as David Senra &amp; Tobi Lütke highlighted on{' '}
-              <em className="font-medium text-[#111111]">Founders</em> — a public company worth
-              trillions represents far more wealth unlocked for pension funds, 401(k)s, employees,
-              and public shareholders than the founding team kept.
+              accounts. As Jeff Bezos argued — and as{' '}
+              <a
+                href="https://www.davidsenra.com/episode/tobi-lutke-2"
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-[#111111] underline decoration-[#0B7A5C]/40 underline-offset-2 hover:text-[#0B7A5C]"
+              >
+                David Senra &amp; Tobi Lütke discussed on <em>Founders</em>
+              </a>
+              — a public company worth trillions represents far more wealth unlocked for pension
+              funds, 401(k)s, employees, and public shareholders than the founding team kept.
             </p>
 
             {/* Formula Strip */}
@@ -95,19 +110,47 @@ export function HeroThesis({
               <div className="flex items-start gap-3">
                 <Quote className="mt-0.5 h-5 w-5 shrink-0 text-[#0B7A5C]" />
                 <div>
-                  <p className="font-serif text-base italic leading-relaxed text-[#111111]">
-                    &ldquo;If Amazon is worth ~$2.6 trillion and Jeff Bezos owns ~$220 billion, the
-                    real headline isn&apos;t the $220 billion he owns — it&apos;s the ~$2.4 trillion
-                    created for everyone else.&rdquo;
+                  <p className="font-serif text-[15px] italic leading-relaxed text-[#111111]">
+                    &ldquo;Somebody needs to make a list where they rank people by how much wealth
+                    they&apos;ve created for other people, instead of the Forbes list that ranks you
+                    by your own wealth.&rdquo;
                   </p>
                   <p className="mt-2.5 text-xs text-[#5C5C58]">
-                    Paraphrasing Jeff Bezos&apos;s rich-list thesis, discussed by{' '}
-                    <strong className="text-[#111111]">David Senra</strong> &amp;{' '}
-                    <strong className="text-[#111111]">Tobi Lütke</strong>
+                    — <strong className="text-[#111111]">Jeff Bezos</strong>, NYT DealBook Summit
+                    (Dec 2024) ·{' '}
+                    <a
+                      href="https://www.aboutamazon.com/news/company-news/2020-letter-to-shareholders"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[#0B7A5C] hover:underline"
+                    >
+                      2020 Final Shareholder Letter
+                    </a>
                   </p>
                 </div>
               </div>
-              <div className="mt-4 border-t border-[#E5E5E0] pt-3.5 text-xs text-[#5C5C58] flex items-start gap-2">
+
+              {amazonSnapshot && (
+                <div className="mt-3.5 rounded-sm border border-[#E5E5E0] bg-[#F8F7F4] px-3 py-2.5 text-xs text-[#3F3F3C]">
+                  <span className="font-semibold text-[#111111]">Live Amazon Check:</span> At{' '}
+                  <strong className="font-mono text-[#111111]">
+                    {formatCurrencyCompact(amazonSnapshot.marketCapUsd)}
+                  </strong>{' '}
+                  market cap, outside shareholders own{' '}
+                  <strong className="font-mono text-[#0B7A5C]">
+                    {formatCurrencyCompact(amazonSnapshot.createdDirectUsd)}
+                  </strong>{' '}
+                  ({formatPercent(100 - amazonSnapshot.ownershipPct)}) vs. Bezos&apos;s{' '}
+                  <span className="font-mono">{formatCurrencyCompact(amazonSnapshot.personalStakeUsd)}</span>{' '}
+                  direct stake (or{' '}
+                  <strong className="font-mono text-[#0B7A5C]">
+                    {formatCurrencyCompact(amazonSnapshot.createdNetWorthUsd)}
+                  </strong>{' '}
+                  net of his full {formatCurrencyCompact(amazonSnapshot.netWorthUsd)} Forbes net worth).
+                </div>
+              )}
+
+              <div className="mt-3.5 border-t border-[#E5E5E0] pt-3 text-xs text-[#5C5C58] flex items-start gap-2">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0B7A5C]" />
                 <span>
                   Measured on <strong className="text-[#111111]">S&amp;P 500</strong> and{' '}

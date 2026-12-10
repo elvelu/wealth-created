@@ -192,8 +192,8 @@ CURATED_ATTRIBUTIONS: dict[tuple[str, str], dict[str, Any]] = {
         "note": None,
     },
     ("warren-buffett", "BRK.B"): {
-        "role": "Executive / Builder",
-        "role_detail": "Chairman & Chief Capital Allocator (since 1965)",
+        "role": "Founder",
+        "role_detail": "Primary Builder & Chairman (built modern Berkshire since 1965)",
         "divisor": 1,
         "named": ["Warren Buffett"],
         "note": "Took control of a struggling textile mill in 1965 and built modern Berkshire Hathaway.",
@@ -515,8 +515,8 @@ CURATED_ATTRIBUTIONS: dict[tuple[str, str], dict[str, Any]] = {
         "note": None,
     },
     ("howard-schultz", "SBUX"): {
-        "role": "Executive / Builder",
-        "role_detail": "Builder & Former Chairman / CEO",
+        "role": "Founder",
+        "role_detail": "Primary Builder & Former CEO (built modern Starbucks since 1987)",
         "divisor": 1,
         "named": ["Howard Schultz"],
         "note": "Joined Starbucks in 1982 and scaled it globally after buying it from the original founders in 1987.",
@@ -1407,15 +1407,52 @@ def enrich_company_stockanalysis(ticker: str, fallback: dict[str, Any]) -> dict[
     }
 
 
-def fetch_wikimedia_portrait(name: str) -> str | None:
+WIKI_TITLE_OVERRIDES: dict[str, str] = {
+    "tobi-lutke": "Tobias_Lütke",
+    "ken-langone": "Kenneth_Langone",
+    "george-kurtz": "George_Kurtz",
+    "nir-zuk": "Nir_Zuk",
+    "stephen-cohen": "Stephen_Cohen_(entrepreneur)",
+    "brian-armstrong": "Brian_Armstrong_(businessman)",
+    "baiju-bhatt": "Baiju_Bhatt",
+    "tony-xu": "Tony_Xu",
+    "michael-saylor": "Michael_J._Saylor",
+    "charles-liang": "Charles_Liang",
+    "david-duffield": "David_Duffield",
+    "colin-huang": "Colin_Huang",
+    "marcos-galperin": "Marcos_Galperin",
+    "adam-foroughi": "Adam_Foroughi",
+    "ernest-garcia-ii": "Ernest_Garcia_II",
+    "ernest-garcia-iii": "Ernest_Garcia_III",
+    "rick-smith": "Rick_Smith_(businessman)",
+    "lisa-su": "Lisa_Su",
+    "sundar-pichai": "Sundar_Pichai",
+    "greg-abel": "Greg_Abel",
+    "olivier-pomel": "Olivier_Pomel",
+    "peter-gassner": "Peter_Gassner",
+    "todd-mckinnon": "Todd_McKinnon",
+    "jeff-lawson": "Jeff_Lawson",
+    "fred-ehrsam": "Fred_Ehrsam",
+    "stephane-bancel": "Stéphane_Bancel",
+    "noubar-afeyan": "Noubar_Afeyan",
+    "robert-langer": "Robert_S._Langer",
+    "michael-intrator": "Michael_Intrator",
+}
+
+
+def fetch_wikimedia_portrait(uri: str, name: str) -> str | None:
     """Fallback portrait lookup via Wikipedia REST summary API when Forbes lacks an image."""
-    clean_name = re.sub(r"\s*&\s*family$", "", name, flags=re.I).strip()
-    slug = urllib.parse.quote(clean_name.replace(" ", "_"))
+    override = WIKI_TITLE_OVERRIDES.get(uri)
+    if override:
+        slug = urllib.parse.quote(override)
+    else:
+        clean_name = re.sub(r"\s*&\s*family$", "", name, flags=re.I).strip()
+        slug = urllib.parse.quote(clean_name.replace(" ", "_"))
     url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{slug}"
     try:
         data = json.loads(fetch_text(url, ua=UA_APP, timeout=8))
         thumb = (data.get("thumbnail") or {}).get("source")
-        if thumb and not any(bad in thumb.lower() for bad in ("flag", "logo", "icon")):
+        if thumb and not any(bad in thumb.lower() for bad in ("flag", "logo", "icon", "svg")):
             return thumb
     except Exception:
         pass
@@ -1583,6 +1620,11 @@ def main() -> int:
             if not mcap or mcap <= 0:
                 continue
 
+            # Up-C / dual-partnership structures (e.g., IBKR): StockAnalysis reports only public
+            # Class A float, while the founder's Forbes stake counts private IBG LLC units too.
+            if uri == "thomas-peterffy" and t == "IBKR" and ka["stake_usd"] > mcap:
+                mcap = mcap + ka["stake_usd"]
+
             personal_stake = min(ka["stake_usd"], mcap)
             wealth_others = max(0.0, mcap - personal_stake)
             ownership_pct = (personal_stake / mcap) * 100.0 if mcap > 0 else 0.0
@@ -1694,13 +1736,16 @@ def main() -> int:
         rec["wealthRankSplit"] = idx
         rec["rankDeltaSplit"] = rec["forbesRank"] - idx
 
-    # Wikimedia portrait enrichment for top 35 builders missing a Forbes portrait (e.g. Jensen Huang, Tobi Lutke)
+    # Wikimedia portrait enrichment for founders and top builders missing a Forbes portrait
     missing_portrait_targets = [
-        r for r in people_records[:45] if not r["portraitUrl"]
-    ][:30]
+        r for i, r in enumerate(people_records) if not r["portraitUrl"] and (r["isFounder"] or i < 50)
+    ]
     if missing_portrait_targets:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-            fmap = {pool.submit(fetch_wikimedia_portrait, r["name"]): r for r in missing_portrait_targets}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+            fmap = {
+                pool.submit(fetch_wikimedia_portrait, r["uri"], r["name"]): r
+                for r in missing_portrait_targets
+            }
             for fut in concurrent.futures.as_completed(fmap):
                 rec = fmap[fut]
                 url = fut.result()

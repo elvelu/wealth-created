@@ -137,3 +137,14 @@ export interface WealthIndexData {
   summary: IndexSummary;
   people: PersonEntry[];
 }
+
+export interface AmazonLiveSnapshot {
+  marketCapUsd: number;
+  personalStakeUsd: number;
+  netWorthUsd: number;
+  createdNetWorthUsd: number;
+  createdDirectUsd: number;
+  ownershipPct: number;
+  employees: number;
+  revenueUsd: number;
+}

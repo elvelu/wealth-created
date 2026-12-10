@@ -8,6 +8,10 @@ import {
   ExternalLink,
   AlertCircle,
   Scale,
+  Share2,
+  Link2,
+  Check,
+  Info,
 } from 'lucide-react';
 import {
   formatCurrencyCompact,
@@ -55,6 +59,12 @@ export function PersonDrawer({
   groupingMode,
   onClose,
 }: PersonDrawerProps) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setCopied(false);
+  }, [entry?.id]);
+
   useEffect(() => {
     if (!entry) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -77,9 +87,39 @@ export function PersonDrawer({
   const rankDelta = getEntryRankDelta(entry, captureBasis);
   const isNetWorthBasis = captureBasis === 'netWorth';
 
-  // Illustrative annual direct payroll ripple (~$85K conservative global blended compensation)
+  // Detect founders whose Forbes net worth substantially exceeds their attributed company stake
+  // (e.g., Michael Dell's Broadcom/VMware rollover + private wealth, or Bezos's Blue Origin/cash).
+  const totalDirectStake = entry.members.reduce((acc, m) => acc + m.totalPersonalStakeUsd, 0);
+  const totalForbesNw = entry.members.reduce((acc, m) => acc + m.forbesNetWorthUsd, 0);
+  const externalNwGap = totalForbesNw - totalDirectStake;
+  const hasLargeExternalFortune =
+    isNetWorthBasis &&
+    externalNwGap >= 20e9 &&
+    totalForbesNw > totalDirectStake * 1.4;
+
   const illustrativeAnnualPayroll = entry.totalEmployees * 85_000;
   const totalTeamNw = entry.members.reduce((acc, m) => acc + m.forbesNetWorthUsd, 0);
+
+  const shareUrl = `${window.location.origin}${window.location.pathname}#person/${encodeURIComponent(
+    entry.id,
+  )}`;
+  const primaryCompany = entry.attributions[0]?.companyName ?? 'public markets';
+  const shareText = `${entry.displayName} (${primaryCompany}) created ${formatCurrencyCompact(
+    created,
+  )} in public wealth for others (${formatMultiplier(mult)} per $1 kept) — via The Counter-Forbes Index`;
+  const xIntentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+    shareText,
+  )}&url=${encodeURIComponent(shareUrl)}`;
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback ignored if clipboard permission unavailable
+    }
+  };
 
   return (
     <div
@@ -94,22 +134,55 @@ export function PersonDrawer({
         aria-label={`${entry.displayName} Wealth Created Profile`}
       >
         {/* Top Sticky Header Bar */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E5E5E0] bg-white/95 px-6 py-4 backdrop-blur-sm">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0B7A5C]">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-[#E5E5E0] bg-white/95 px-6 py-4 backdrop-blur-sm">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0B7A5C] min-w-0">
             <span>{entry.isTeam ? 'Founding Team Profile' : 'Builder Profile'}</span>
             <span className="text-[#D4D4CE]">/</span>
-            <span className="text-[#5C5C58]">
+            <span className="text-[#5C5C58] truncate">
               {isNetWorthBasis ? 'Total Net Worth Basis' : 'Direct Equity Basis'}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-sm border border-[#E5E5E0] p-1.5 text-[#5C5C58] hover:border-[#111111] hover:text-[#111111] transition-colors cursor-pointer"
-            aria-label="Close profile drawer"
-          >
-            <X className="h-4 w-4" />
-          </button>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="inline-flex items-center gap-1.5 rounded-sm border border-[#E5E5E0] bg-[#F8F7F4] px-2.5 py-1.5 text-xs font-medium text-[#111111] hover:border-[#111111] transition-colors cursor-pointer"
+              aria-label="Copy profile link"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-[#0B7A5C]" />
+                  <span className="text-[#0B7A5C]">Copied</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="h-3.5 w-3.5 text-[#5C5C58]" />
+                  <span className="hidden sm:inline">Copy Link</span>
+                </>
+              )}
+            </button>
+
+            <a
+              href={xIntentUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-[#111111] bg-[#111111] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-[#0B7A5C] hover:border-[#0B7A5C] transition-colors"
+              aria-label="Share on X"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span>Share on X</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-sm border border-[#E5E5E0] p-1.5 text-[#5C5C58] hover:border-[#111111] hover:text-[#111111] transition-colors cursor-pointer"
+              aria-label="Close profile drawer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         <div className="space-y-7 p-6">
@@ -210,6 +283,29 @@ export function PersonDrawer({
               <div className="font-mono text-[10px] text-[#5C5C58]">per $1 kept</div>
             </div>
           </div>
+
+          {/* External / Multi-Fortune Conservative Caveat */}
+          {hasLargeExternalFortune && (
+            <div className="flex items-start gap-2.5 rounded-sm border border-[#0B7A5C]/30 bg-[#ECFDF5]/60 p-3.5 text-xs text-[#3F3F3C]">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#0B7A5C]" />
+              <div>
+                <strong className="text-[#111111]">Conservative Lower Bound:</strong> Forbes
+                reports{' '}
+                <span className="font-mono font-semibold text-[#111111]">
+                  {formatCurrencyCompact(externalNwGap)}
+                </span>{' '}
+                in net worth outside this direct public ticker (e.g., private ventures, M&amp;A
+                rollovers, or diversified family office assets). Under{' '}
+                <strong>Total Net Worth Basis</strong>, all of that is subtracted against{' '}
+                {primaryCompany}&apos;s market cap — compare the{' '}
+                <strong>Direct Equity Basis</strong> card below (
+                <span className="font-mono font-semibold text-[#0B7A5C]">
+                  {formatCurrencyCompact(entry.wealthCreatedDirectEquityUsd)}
+                </span>
+                , {formatMultiplier(entry.multiplierDirectEquity)}) for the pure cap-table split.
+              </div>
+            </div>
+          )}
 
           {/* Methodology Comparison Strip (Total Net Worth vs Direct Equity) */}
           <div className="rounded-sm border border-[#E5E5E0] bg-[#F8F7F4] p-4">
@@ -442,7 +538,10 @@ export function PersonDrawer({
                       </div>
                       <div className="border-x border-[#E5E5E0]">
                         <div className="font-sans text-[10px] font-semibold uppercase text-[#B45309]">
-                          − {isNetWorthBasis ? 'Net Worth Kept' : `Direct Stake (${formatPercent(attr.ownershipPct)})`}
+                          −{' '}
+                          {isNetWorthBasis
+                            ? 'Net Worth Kept'
+                            : `Direct Stake (${formatPercent(attr.ownershipPct)})`}
                         </div>
                         <div className="mt-0.5 text-sm font-bold text-[#B45309] tabular-nums">
                           {formatCurrencyCompact(attrKept)}
@@ -480,7 +579,8 @@ export function PersonDrawer({
                       <span>
                         Direct Insider Stake:{' '}
                         <strong className="font-mono text-[#111111]">
-                          {formatCurrencyCompact(attr.personalStakeUsd)} ({formatPercent(attr.ownershipPct)})
+                          {formatCurrencyCompact(attr.personalStakeUsd)} (
+                          {formatPercent(attr.ownershipPct)})
                         </strong>
                       </span>
                     </div>

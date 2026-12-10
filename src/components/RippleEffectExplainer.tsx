@@ -1,6 +1,24 @@
 import { Users, ShoppingBag, Building2, TrendingUp } from 'lucide-react';
+import { formatCurrencyCompact, formatEmployees, formatPercent } from '../utils/format';
+import type { AmazonLiveSnapshot } from '../types/wealth';
 
-export function RippleEffectExplainer() {
+interface RippleEffectExplainerProps {
+  amazonSnapshot: AmazonLiveSnapshot | null;
+}
+
+export function RippleEffectExplainer({ amazonSnapshot }: RippleEffectExplainerProps) {
+  const outsideDirect = amazonSnapshot
+    ? formatCurrencyCompact(amazonSnapshot.createdDirectUsd)
+    : '$2.4T+';
+  const outsidePct = amazonSnapshot
+    ? formatPercent(100 - amazonSnapshot.ownershipPct)
+    : '~92%';
+  const keptPct = amazonSnapshot ? formatPercent(amazonSnapshot.ownershipPct) : '~8%';
+  const jobsLabel = amazonSnapshot ? `${formatEmployees(amazonSnapshot.employees)}+` : '1.5M+';
+  const revLabel = amazonSnapshot
+    ? `${formatCurrencyCompact(amazonSnapshot.revenueUsd)}/yr`
+    : '$700B+/yr';
+
   const rings = [
     {
       ring: 'Layer 1 · Direct Public Equity',
@@ -8,9 +26,8 @@ export function RippleEffectExplainer() {
       badgeColor: 'bg-[#0B7A5C]/10 text-[#075942] border-[#0B7A5C]/30',
       icon: TrendingUp,
       title: 'Trillions Held by Outside Shareholders',
-      stat: '~$2.4T+ at Amazon alone',
-      description:
-        'Pension funds, university endowments, sovereign wealth funds, 401(k) retirement accounts, index ETFs, employees, and retail investors own ~90%+ of Amazon — while the founder holds under 10%.',
+      stat: `${outsideDirect} outside equity at Amazon (${outsidePct})`,
+      description: `Pension funds, university endowments, sovereign wealth funds, 401(k) retirement accounts, index ETFs, employees, and retail investors hold ${outsidePct} of Amazon — vs. ${keptPct} held directly by its founder.`,
     },
     {
       ring: 'Layer 2 · Direct Workforce',
@@ -18,7 +35,7 @@ export function RippleEffectExplainer() {
       badgeColor: 'bg-[#0B7A5C]/10 text-[#075942] border-[#0B7A5C]/30',
       icon: Users,
       title: 'Millions of Jobs That Did Not Exist Before',
-      stat: '1.5M+ direct employees at Amazon',
+      stat: `${jobsLabel} direct employees at Amazon`,
       description:
         'Salaries, RSUs, healthcare, and career ladders created from zero. Every direct job also anchors local housing, services, and tax bases across thousands of communities.',
     },
@@ -28,7 +45,7 @@ export function RippleEffectExplainer() {
       badgeColor: 'bg-slate-100 text-slate-700 border-slate-300',
       icon: Building2,
       title: 'Suppliers, Independent Sellers & Cloud Builders',
-      stat: '60%+ of Amazon retail is 3P sellers',
+      stat: `${revLabel} annual revenue · 60%+ 3P retail`,
       description:
         'Millions of independent merchants, AWS startups, logistics contractors, and chip/equipment suppliers build entire businesses on top of platforms created by these companies.',
     },
@@ -40,7 +57,7 @@ export function RippleEffectExplainer() {
       title: 'Time Saved, Lower Prices & Everyday Utility',
       stat: 'Estimated $100B+ / yr consumer surplus',
       description:
-        'In his final 2021 CEO Shareholder Letter, Jeff Bezos estimated Amazon creates more value annually for customers in time and money saved than shareholders capture in market value.',
+        'In his 2020 Final CEO Shareholder Letter, Jeff Bezos estimated Amazon creates more value annually for customers in time and money saved than shareholders capture in market value.',
     },
   ];
 
@@ -56,9 +73,17 @@ export function RippleEffectExplainer() {
           </h3>
           <p className="mt-3 text-sm leading-relaxed text-[#3F3F3C]">
             Public equity created for outside investors is the cleanest, most auditable number —
-            which is why this index ranks builders on it. Yet as Jeff Bezos argued in his 2021
-            Shareholder Letter and on the David Senra podcast, public equity value is merely the
-            first ring of compounding societal wealth.
+            which is why this index ranks builders on it. Yet as Jeff Bezos argued in his{' '}
+            <a
+              href="https://www.aboutamazon.com/news/company-news/2020-letter-to-shareholders"
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-[#111111] underline decoration-[#0B7A5C]/40 underline-offset-2 hover:text-[#0B7A5C]"
+            >
+              2020 Final Shareholder Letter
+            </a>{' '}
+            (and as David Senra &amp; Tobi Lütke explored on <em>Founders</em>), public equity value
+            is merely the first ring of compounding societal wealth.
           </p>
         </div>
 
@@ -67,7 +92,7 @@ export function RippleEffectExplainer() {
           <div className="lg:col-span-5">
             <div className="rounded-sm border border-[#E5E5E0] bg-white p-6">
               <div className="text-center text-[11px] font-semibold uppercase tracking-wider text-[#5C5C58]">
-                Concentric Wealth Ripple Model (Amazon Walkthrough)
+                Concentric Wealth Ripple Model (Live Amazon Snapshot)
               </div>
               <svg
                 viewBox="0 0 360 360"
@@ -76,27 +101,50 @@ export function RippleEffectExplainer() {
                 aria-label="Concentric circles showing Personal Stake, Public Shareholders, Direct Employees, Ecosystem Partners, and Consumer Surplus"
               >
                 {/* Ring 4: Consumer Surplus */}
-                <circle cx="180" cy="180" r="168" fill="#F8F7F4" stroke="#D4D4CE" strokeDasharray="4 4" strokeWidth="1.5" />
-                <text x="180" y="31" textAnchor="middle" className="fill-[#5C5C58] text-[10px] font-semibold uppercase">
+                <circle
+                  cx="180"
+                  cy="180"
+                  r="168"
+                  fill="#F8F7F4"
+                  stroke="#D4D4CE"
+                  strokeDasharray="4 4"
+                  strokeWidth="1.5"
+                />
+                <text
+                  x="180"
+                  y="31"
+                  textAnchor="middle"
+                  className="fill-[#5C5C58] text-[10px] font-semibold uppercase"
+                >
                   Consumer Surplus &amp; Time Saved
                 </text>
 
                 {/* Ring 3: Ecosystem & Revenue */}
                 <circle cx="180" cy="188" r="130" fill="#ECFDF5" stroke="#A7F3D0" strokeWidth="1.5" />
-                <text x="180" y="76" textAnchor="middle" className="fill-[#075942] text-[10px] font-semibold uppercase">
-                  3P Sellers, Suppliers &amp; Startups
+                <text
+                  x="180"
+                  y="76"
+                  textAnchor="middle"
+                  className="fill-[#075942] text-[10px] font-semibold uppercase"
+                >
+                  3P Sellers, Suppliers &amp; {revLabel} Output
                 </text>
 
                 {/* Ring 2: Direct Employees */}
                 <circle cx="180" cy="198" r="92" fill="#D1FAE5" stroke="#6EE7B7" strokeWidth="1.5" />
-                <text x="180" y="125" textAnchor="middle" className="fill-[#075942] text-[10px] font-semibold uppercase">
-                  1.5M+ Jobs &amp; Payrolls
+                <text
+                  x="180"
+                  y="125"
+                  textAnchor="middle"
+                  className="fill-[#075942] text-[10px] font-semibold uppercase"
+                >
+                  {jobsLabel} Jobs &amp; Payrolls
                 </text>
 
                 {/* Ring 1: Outside Shareholders */}
                 <circle cx="180" cy="210" r="56" fill="#0B7A5C" />
                 <text x="180" y="176" textAnchor="middle" className="fill-white text-[10px] font-bold uppercase">
-                  ~$2.4T Outside
+                  {outsideDirect} Outside
                 </text>
                 <text x="180" y="189" textAnchor="middle" className="fill-emerald-100 text-[9px] font-medium">
                   Shareholders
@@ -105,7 +153,7 @@ export function RippleEffectExplainer() {
                 {/* Core: Personal Stake */}
                 <circle cx="180" cy="228" r="24" fill="#B45309" stroke="#FFFFFF" strokeWidth="2" />
                 <text x="180" y="226" textAnchor="middle" className="fill-white text-[9px] font-bold">
-                  ~8–9%
+                  {keptPct}
                 </text>
                 <text x="180" y="236" textAnchor="middle" className="fill-amber-100 text-[8px]">
                   Kept

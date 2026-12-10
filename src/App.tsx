@@ -4,6 +4,7 @@ import { HeroThesis } from './components/HeroThesis';
 import { TopBuildersVisual } from './components/TopBuildersVisual';
 import { FilterBar } from './components/FilterBar';
 import { LeaderboardTable } from './components/LeaderboardTable';
+import { HistoricalLegends } from './components/HistoricalLegends';
 import { RippleEffectExplainer } from './components/RippleEffectExplainer';
 import { MethodologySection } from './components/MethodologySection';
 import { PersonDrawer } from './components/PersonDrawer';
@@ -16,6 +17,7 @@ import {
   getEntryWealthCreated,
 } from './utils/format';
 import type {
+  AmazonLiveSnapshot,
   CaptureBasis,
   DisplayEntry,
   GroupingMode,
@@ -52,7 +54,6 @@ export function App() {
         setData(json);
         setLoading(false);
 
-        // Deep link support (#person/jeff-bezos or #person/team-META)
         const hash = window.location.hash;
         if (hash.startsWith('#person/')) {
           const target = decodeURIComponent(hash.slice('#person/'.length));
@@ -69,7 +70,6 @@ export function App() {
     };
   }, []);
 
-  // Keyboard shortcut `/` to focus search
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
@@ -84,6 +84,23 @@ export function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  const amazonSnapshot: AmazonLiveSnapshot | null = useMemo(() => {
+    if (!data) return null;
+    const bezos = data.people.find((p) => p.uri === 'jeff-bezos');
+    const amzn = bezos?.attributions.find((a) => a.ticker === 'AMZN');
+    if (!bezos || !amzn) return null;
+    return {
+      marketCapUsd: amzn.marketCapUsd,
+      personalStakeUsd: amzn.personalStakeUsd,
+      netWorthUsd: bezos.forbesNetWorthUsd,
+      createdNetWorthUsd: Math.max(0, amzn.marketCapUsd - bezos.forbesNetWorthUsd),
+      createdDirectUsd: amzn.wealthCreatedForOthersUsd,
+      ownershipPct: amzn.ownershipPct,
+      employees: amzn.employees ?? 0,
+      revenueUsd: amzn.revenueUsd ?? 0,
+    };
+  }, [data]);
 
   const allEntries = useMemo(() => {
     if (!data) return [];
@@ -176,7 +193,6 @@ export function App() {
     return list;
   }, [allEntries, searchQuery, roleFilter, indexFilter, captureBasis, sortKey]);
 
-  // Deduplicated company-level KPI totals for the active filtered view
   const kpis = useMemo(() => {
     const companyMap = new Map<string, { marketCap: number; employees: number }>();
     const seenPeople = new Map<string, { nw: number; stake: number }>();
@@ -263,6 +279,7 @@ export function App() {
             roleFilter={roleFilter}
             captureBasis={captureBasis}
             groupingMode={groupingMode}
+            amazonSnapshot={amazonSnapshot}
           />
 
           <TopBuildersVisual
@@ -295,7 +312,8 @@ export function App() {
             onSelectEntry={handleSelectEntry}
           />
 
-          <RippleEffectExplainer />
+          <HistoricalLegends />
+          <RippleEffectExplainer amazonSnapshot={amazonSnapshot} />
           <MethodologySection summary={data.summary} />
         </>
       )}
