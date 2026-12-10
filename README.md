@@ -1,5 +1,7 @@
 # Wealth Created for Others — The Counter-Forbes Index
 
+**Live Website:** https://wealthcreatedforothers.com
+
 > *"Not what they kept. What they built for everyone else."*
 
 An interactive Forbes-inspired editorial index tracking how much **public equity wealth** S&P 500 and Nasdaq-100 founders and builders have generated for outside shareholders (pension funds, 401(k)s, index ETFs, employees, and retail investors) — rather than ranking them only by their personal net worth.
