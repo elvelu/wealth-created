@@ -148,3 +148,25 @@ export interface AmazonLiveSnapshot {
   employees: number;
   revenueUsd: number;
 }
+
+export interface CompanyHistoryPoint {
+  mcapB: number;
+  nwB: number;
+  eqB: number;
+}
+
+export interface HistoryDay {
+  date: string;
+  foundersCount: number;
+  matchedCompaniesCount: number;
+  totalFoundersMarketCapB: number;
+  totalFoundersCreatedNwB: number;
+  totalFoundersCreatedEqB: number;
+  companies: Record<string, CompanyHistoryPoint>;
+}
+
+export interface WealthHistoryData {
+  generatedAt: string | null;
+  startDate: string | null;
+  days: HistoryDay[];
+}

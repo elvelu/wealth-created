@@ -23,12 +23,13 @@ from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT_DIR / "public" / "data" / "wealth-index.json"
+HISTORY_PATH = ROOT_DIR / "public" / "data" / "history.json"
 
 UA_BROWSER = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
-UA_APP = "WealthCreatedApp/1.0 (https://github.com/elvelu/wealth-created)"
+UA_APP = "WealthCreatedApp/1.0 (https://wealthcreatedforothers.com)"
 
 # Merge dual-class share families into a single primary ticker so market cap is never double-counted.
 TICKER_ALIAS = {
@@ -1783,6 +1784,30 @@ def main() -> int:
         json.dump(payload, f, indent=2)
 
     print(f"Wrote {OUT_PATH} ({OUT_PATH.stat().st_size // 1024} KB)")
+
+    # Append/update today's compact point in public/data/history.json
+    try:
+        from backfill_history import summarize_snapshot
+
+        today_entry = summarize_snapshot(payload)
+        existing_days: dict[str, dict[str, Any]] = {}
+        if HISTORY_PATH.exists():
+            prev = json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
+            for d in prev.get("days") or []:
+                if d.get("date"):
+                    existing_days[d["date"]] = d
+        if today_entry.get("date"):
+            existing_days[today_entry["date"]] = today_entry
+        sorted_days = [existing_days[k] for k in sorted(existing_days.keys())]
+        history_out = {
+            "generatedAt": payload["summary"]["generatedAt"],
+            "startDate": sorted_days[0]["date"] if sorted_days else None,
+            "days": sorted_days,
+        }
+        HISTORY_PATH.write_text(json.dumps(history_out, indent=2), encoding="utf-8")
+        print(f"Updated {HISTORY_PATH} ({len(sorted_days)} daily points)")
+    except Exception as exc:
+        print(f"Warning: could not update history.json ({exc})")
     print(
         f"Summary: {payload['summary']['matchedPeopleCount']} people "
         f"({payload['summary']['foundersCount']} founders, {payload['summary']['buildersCount']} builders), "

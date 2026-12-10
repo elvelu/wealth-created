@@ -1,6 +1,13 @@
 import { Quote, TrendingUp, Users, Layers, ShieldCheck, ExternalLink } from 'lucide-react';
+import { TrendSparkline } from './TrendSparkline';
 import { formatCurrencyCompact, formatEmployees, formatMultiplier, formatPercent } from '../utils/format';
-import type { AmazonLiveSnapshot, CaptureBasis, GroupingMode, RoleFilter } from '../types/wealth';
+import type {
+  AmazonLiveSnapshot,
+  CaptureBasis,
+  GroupingMode,
+  RoleFilter,
+  WealthHistoryData,
+} from '../types/wealth';
 
 interface HeroThesisProps {
   totalWealthCreated: number;
@@ -12,6 +19,7 @@ interface HeroThesisProps {
   captureBasis: CaptureBasis;
   groupingMode: GroupingMode;
   amazonSnapshot: AmazonLiveSnapshot | null;
+  history: WealthHistoryData | null;
 }
 
 export function HeroThesis({
@@ -24,6 +32,7 @@ export function HeroThesis({
   captureBasis,
   groupingMode,
   amazonSnapshot,
+  history,
 }: HeroThesisProps) {
   const scopeLabel =
     roleFilter === 'founders'
@@ -35,6 +44,13 @@ export function HeroThesis({
         : 'index entries';
 
   const isNetWorthBasis = captureBasis === 'netWorth';
+
+  const aggregatePoints =
+    history?.days.map((d) => ({
+      date: d.date,
+      value:
+        (isNetWorthBasis ? d.totalFoundersCreatedNwB : d.totalFoundersCreatedEqB) * 1e9,
+    })) ?? [];
 
   return (
     <section className="border-b border-[#E5E5E0] bg-[#F8F7F4]">
@@ -176,45 +192,58 @@ export function HeroThesis({
             <div className="mt-1 text-xs text-[#5C5C58]">
               Across {visibleCount} {scopeLabel}
             </div>
+            {aggregatePoints.length >= 2 && (
+              <TrendSparkline
+                points={aggregatePoints}
+                title={`All Founders (${aggregatePoints.length}d)`}
+                compact
+              />
+            )}
           </div>
 
-          <div className="rounded-sm border border-[#E5E5E0] bg-white p-4">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#B45309]">
-              <span>{isNetWorthBasis ? 'Total Net Worth Kept' : 'Direct Equity Kept'}</span>
-              <Layers className="h-3.5 w-3.5" />
+          <div className="rounded-sm border border-[#E5E5E0] bg-white p-4 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#B45309]">
+                <span>{isNetWorthBasis ? 'Total Net Worth Kept' : 'Direct Equity Kept'}</span>
+                <Layers className="h-3.5 w-3.5" />
+              </div>
+              <div className="mt-1.5 font-mono text-2xl font-bold tracking-tight text-[#111111] tabular-nums sm:text-[1.75rem]">
+                {formatCurrencyCompact(totalKept)}
+              </div>
             </div>
-            <div className="mt-1.5 font-mono text-2xl font-bold tracking-tight text-[#111111] tabular-nums sm:text-[1.75rem]">
-              {formatCurrencyCompact(totalKept)}
-            </div>
-            <div className="mt-1 text-xs text-[#5C5C58]">
+            <div className="mt-2 text-xs text-[#5C5C58]">
               {isNetWorthBasis
                 ? 'Combined Forbes net worth of matched builders'
                 : 'Remaining direct stock in attributed firms'}
             </div>
           </div>
 
-          <div className="rounded-sm border border-[#E5E5E0] bg-white p-4">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#5C5C58]">
-              <span>Aggregate Multiplier</span>
-              <span className="font-mono text-[10px] text-[#0B7A5C]">OTHERS / $1 KEPT</span>
+          <div className="rounded-sm border border-[#E5E5E0] bg-white p-4 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#5C5C58]">
+                <span>Aggregate Multiplier</span>
+                <span className="font-mono text-[10px] text-[#0B7A5C]">OTHERS / $1 KEPT</span>
+              </div>
+              <div className="mt-1.5 font-mono text-2xl font-bold tracking-tight text-[#111111] tabular-nums sm:text-[1.75rem]">
+                {formatMultiplier(aggregateMultiplier)}
+              </div>
             </div>
-            <div className="mt-1.5 font-mono text-2xl font-bold tracking-tight text-[#111111] tabular-nums sm:text-[1.75rem]">
-              {formatMultiplier(aggregateMultiplier)}
-            </div>
-            <div className="mt-1 text-xs text-[#5C5C58]">
+            <div className="mt-2 text-xs text-[#5C5C58]">
               Created for outside shareholders per $1 kept
             </div>
           </div>
 
-          <div className="rounded-sm border border-[#E5E5E0] bg-white p-4">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#5C5C58]">
-              <span>Direct Jobs Created</span>
-              <Users className="h-3.5 w-3.5" />
+          <div className="rounded-sm border border-[#E5E5E0] bg-white p-4 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#5C5C58]">
+                <span>Direct Jobs Created</span>
+                <Users className="h-3.5 w-3.5" />
+              </div>
+              <div className="mt-1.5 font-mono text-2xl font-bold tracking-tight text-[#111111] tabular-nums sm:text-[1.75rem]">
+                {formatEmployees(totalEmployees)}
+              </div>
             </div>
-            <div className="mt-1.5 font-mono text-2xl font-bold tracking-tight text-[#111111] tabular-nums sm:text-[1.75rem]">
-              {formatEmployees(totalEmployees)}
-            </div>
-            <div className="mt-1 text-xs text-[#5C5C58]">
+            <div className="mt-2 text-xs text-[#5C5C58]">
               Full-time employees at attributed companies
             </div>
           </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   X,
   Users,
@@ -13,6 +13,7 @@ import {
   Check,
   Info,
 } from 'lucide-react';
+import { TrendSparkline } from './TrendSparkline';
 import {
   formatCurrencyCompact,
   formatMultiplier,
@@ -25,12 +26,19 @@ import {
   getEntryWealthCreated,
   roleBadgeClasses,
 } from '../utils/format';
-import type { CaptureBasis, DisplayEntry, GroupingMode, PersonEntry } from '../types/wealth';
+import type {
+  CaptureBasis,
+  DisplayEntry,
+  GroupingMode,
+  PersonEntry,
+  WealthHistoryData,
+} from '../types/wealth';
 
 interface PersonDrawerProps {
   entry: DisplayEntry | null;
   captureBasis: CaptureBasis;
   groupingMode: GroupingMode;
+  history: WealthHistoryData | null;
   onClose: () => void;
 }
 
@@ -57,6 +65,7 @@ export function PersonDrawer({
   entry,
   captureBasis,
   groupingMode,
+  history,
   onClose,
 }: PersonDrawerProps) {
   const [copied, setCopied] = useState(false);
@@ -74,6 +83,35 @@ export function PersonDrawer({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [entry, onClose]);
 
+  const historicalPoints = useMemo(() => {
+    if (!entry || !history?.days.length) return [];
+    const tickers = entry.attributions.map((a) => a.ticker);
+    const weightFactor =
+      groupingMode === 'individuals' && entry.teamWeightPct != null
+        ? entry.teamWeightPct / 100
+        : 1;
+
+    const pts: { date: string; value: number }[] = [];
+    for (const day of history.days) {
+      let dayMcap = 0;
+      let dayKept = 0;
+      let found = false;
+      for (const t of tickers) {
+        const comp = day.companies[t];
+        if (comp) {
+          found = true;
+          dayMcap += comp.mcapB * 1e9;
+          dayKept += (captureBasis === 'netWorth' ? comp.nwB : comp.eqB) * 1e9;
+        }
+      }
+      if (found && dayMcap > 0) {
+        const teamCreated = Math.max(0, dayMcap - Math.min(dayKept, dayMcap));
+        pts.push({ date: day.date, value: teamCreated * weightFactor });
+      }
+    }
+    return pts;
+  }, [entry, history, captureBasis, groupingMode]);
+
   if (!entry) return null;
 
   const lead = entry.leadPerson;
@@ -87,8 +125,6 @@ export function PersonDrawer({
   const rankDelta = getEntryRankDelta(entry, captureBasis);
   const isNetWorthBasis = captureBasis === 'netWorth';
 
-  // Detect founders whose Forbes net worth substantially exceeds their attributed company stake
-  // (e.g., Michael Dell's Broadcom/VMware rollover + private wealth, or Bezos's Blue Origin/cash).
   const totalDirectStake = entry.members.reduce((acc, m) => acc + m.totalPersonalStakeUsd, 0);
   const totalForbesNw = entry.members.reduce((acc, m) => acc + m.forbesNetWorthUsd, 0);
   const externalNwGap = totalForbesNw - totalDirectStake;
@@ -367,6 +403,15 @@ export function PersonDrawer({
               </div>
             </div>
           </div>
+
+          {/* Historical Time Series Sparkline */}
+          {historicalPoints.length >= 2 && (
+            <TrendSparkline
+              points={historicalPoints}
+              title={`Daily Wealth Created History (${isNetWorthBasis ? 'Total Net Worth Basis' : 'Direct Equity Basis'})`}
+              subtitle={`Tracked daily across ${entry.attributions.map((a) => a.ticker).join(', ')}`}
+            />
+          )}
 
           {/* Founding Team Roster (when grouped as a team) */}
           {entry.isTeam && (

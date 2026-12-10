@@ -1,4 +1,4 @@
-import { Search, ArrowUpRight } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { formatSnapshotDate } from '../utils/format';
 import type { IndexSummary } from '../types/wealth';
 
@@ -41,14 +41,8 @@ export function Masthead({ summary, onFocusSearch }: MastheadProps) {
             <a href="#methodology" className="hover:text-white transition-colors">
               Methodology
             </a>
-            <a
-              href="https://github.com/elvelu/wealth-created"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-neutral-200 hover:text-white transition-colors"
-            >
-              GitHub
-              <ArrowUpRight className="h-3 w-3" />
+            <a href="#open-data" className="hover:text-white transition-colors">
+              Data &amp; Export
             </a>
           </nav>
         </div>
@@ -65,7 +59,7 @@ export function Masthead({ summary, onFocusSearch }: MastheadProps) {
             WEALTH CREATED
           </h1>
           <p className="mt-1.5 text-xs font-medium tracking-wide text-[#5C5C58] uppercase">
-            For Others · Public Equity Market Capitalization Minus Builder&apos;s Personal Stake
+            For Others · Public Equity Market Capitalization Minus Builder&apos;s Net Worth Kept
           </p>
         </div>
 

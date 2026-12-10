@@ -24,11 +24,13 @@ import type {
   IndexFilter,
   RoleFilter,
   SortKey,
+  WealthHistoryData,
   WealthIndexData,
 } from './types/wealth';
 
 export function App() {
   const [data, setData] = useState<WealthIndexData | null>(null);
+  const [history, setHistory] = useState<WealthHistoryData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -65,6 +67,16 @@ export function App() {
         setError(err.message);
         setLoading(false);
       });
+
+    fetch('./data/history.json')
+      .then((res) => (res.ok ? (res.json() as Promise<WealthHistoryData>) : null))
+      .then((hist) => {
+        if (active && hist) setHistory(hist);
+      })
+      .catch(() => {
+        // Optional historical series
+      });
+
     return () => {
       active = false;
     };
@@ -280,6 +292,7 @@ export function App() {
             captureBasis={captureBasis}
             groupingMode={groupingMode}
             amazonSnapshot={amazonSnapshot}
+            history={history}
           />
 
           <TopBuildersVisual
@@ -314,7 +327,11 @@ export function App() {
 
           <HistoricalLegends />
           <RippleEffectExplainer amazonSnapshot={amazonSnapshot} />
-          <MethodologySection summary={data.summary} />
+          <MethodologySection
+            summary={data.summary}
+            entries={filteredEntries}
+            history={history}
+          />
         </>
       )}
 
@@ -324,6 +341,7 @@ export function App() {
         entry={selectedEntry}
         captureBasis={captureBasis}
         groupingMode={groupingMode}
+        history={history}
         onClose={() => handleSelectEntry(null)}
       />
     </div>
