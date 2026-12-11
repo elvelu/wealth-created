@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-11T11:24:46.453522+00:00",
   "startDate": "2026-11-27",
   "days": [
     {
@@ -5049,6 +5049,376 @@
           "mcapB": 47.16,
           "nwB": 9.09,
           "eqB": 4.74
+        }
+      }
+    },
+    {
+      "date": "2026-12-11",
+      "foundersCount": 111,
+      "matchedCompaniesCount": 134,
+      "totalFoundersMarketCapB": 25369.95,
+      "totalFoundersCreatedNwB": 21956.95,
+      "totalFoundersCreatedEqB": 22621.61,
+      "companies": {
+        "ABNB": {
+          "mcapB": 108.15,
+          "nwB": 34.49,
+          "eqB": 30.35
+        },
+        "AMZN": {
+          "mcapB": 2700.0,
+          "nwB": 369.56,
+          "eqB": 227.58
+        },
+        "ANET": {
+          "mcapB": 237.61,
+          "nwB": 48.18,
+          "eqB": 37.71
+        },
+        "APO": {
+          "mcapB": 66.27,
+          "nwB": 33.08,
+          "eqB": 14.48
+        },
+        "APP": {
+          "mcapB": 145.24,
+          "nwB": 44.4,
+          "eqB": 37.14
+        },
+        "ARES": {
+          "mcapB": 42.36,
+          "nwB": 17.2,
+          "eqB": 10.41
+        },
+        "AVGO": {
+          "mcapB": 1540.0,
+          "nwB": 51.5,
+          "eqB": 37.2
+        },
+        "AXON": {
+          "mcapB": 31.38,
+          "nwB": 1.35,
+          "eqB": 1.19
+        },
+        "BBY": {
+          "mcapB": 20.71,
+          "nwB": 5.17,
+          "eqB": 1.17
+        },
+        "BE": {
+          "mcapB": 53.31,
+          "nwB": 1.04,
+          "eqB": 1.11
+        },
+        "BLK": {
+          "mcapB": 176.78,
+          "nwB": 1.33,
+          "eqB": 0.27
+        },
+        "BX": {
+          "mcapB": 139.81,
+          "nwB": 40.62,
+          "eqB": 27.58
+        },
+        "COF": {
+          "mcapB": 102.26,
+          "nwB": 1.5,
+          "eqB": 0.71
+        },
+        "COIN": {
+          "mcapB": 26.63,
+          "nwB": 7.25,
+          "eqB": 5.29
+        },
+        "CPRT": {
+          "mcapB": 27.87,
+          "nwB": 1.95,
+          "eqB": 1.66
+        },
+        "CRM": {
+          "mcapB": 134.86,
+          "nwB": 7.66,
+          "eqB": 3.97
+        },
+        "CRWD": {
+          "mcapB": 241.75,
+          "nwB": 13.24,
+          "eqB": 10.72
+        },
+        "CRWV": {
+          "mcapB": 24.43,
+          "nwB": 6.93,
+          "eqB": 5.0
+        },
+        "CVNA": {
+          "mcapB": 82.87,
+          "nwB": 35.6,
+          "eqB": 27.45
+        },
+        "DASH": {
+          "mcapB": 72.54,
+          "nwB": 4.03,
+          "eqB": 2.96
+        },
+        "DDOG": {
+          "mcapB": 62.97,
+          "nwB": 6.85,
+          "eqB": 4.48
+        },
+        "DELL": {
+          "mcapB": 205.76,
+          "nwB": 193.88,
+          "eqB": 104.17
+        },
+        "DHR": {
+          "mcapB": 156.29,
+          "nwB": 14.67,
+          "eqB": 7.9
+        },
+        "EBAY": {
+          "mcapB": 44.52,
+          "nwB": 13.35,
+          "eqB": 3.09
+        },
+        "ESS": {
+          "mcapB": 17.87,
+          "nwB": 1.42,
+          "eqB": 0.52
+        },
+        "FTNT": {
+          "mcapB": 125.92,
+          "nwB": 21.45,
+          "eqB": 21.22
+        },
+        "GOOGL": {
+          "mcapB": 3340.0,
+          "nwB": 433.73,
+          "eqB": 419.99
+        },
+        "GRMN": {
+          "mcapB": 53.55,
+          "nwB": 8.69,
+          "eqB": 5.2
+        },
+        "HCA": {
+          "mcapB": 99.67,
+          "nwB": 38.69,
+          "eqB": 33.3
+        },
+        "HD": {
+          "mcapB": 344.41,
+          "nwB": 25.02,
+          "eqB": 8.77
+        },
+        "HOOD": {
+          "mcapB": 62.31,
+          "nwB": 9.33,
+          "eqB": 7.84
+        },
+        "IBKR": {
+          "mcapB": 121.73,
+          "nwB": 90.42,
+          "eqB": 86.69
+        },
+        "ICE": {
+          "mcapB": 101.21,
+          "nwB": 1.33,
+          "eqB": 1.01
+        },
+        "INTU": {
+          "mcapB": 73.59,
+          "nwB": 4.94,
+          "eqB": 1.6
+        },
+        "IQV": {
+          "mcapB": 42.02,
+          "nwB": 2.39,
+          "eqB": 0.53
+        },
+        "JBHT": {
+          "mcapB": 20.83,
+          "nwB": 5.69,
+          "eqB": 4.27
+        },
+        "KKR": {
+          "mcapB": 78.49,
+          "nwB": 25.38,
+          "eqB": 14.7
+        },
+        "KMI": {
+          "mcapB": 71.35,
+          "nwB": 13.03,
+          "eqB": 8.49
+        },
+        "MELI": {
+          "mcapB": 71.99,
+          "nwB": 6.04,
+          "eqB": 5.19
+        },
+        "META": {
+          "mcapB": 1660.0,
+          "nwB": 267.65,
+          "eqB": 257.15
+        },
+        "MNST": {
+          "mcapB": 83.82,
+          "nwB": 7.2,
+          "eqB": 7.16
+        },
+        "MPWR": {
+          "mcapB": 62.88,
+          "nwB": 2.0,
+          "eqB": 1.43
+        },
+        "MRNA": {
+          "mcapB": 96.58,
+          "nwB": 5.08,
+          "eqB": 3.47
+        },
+        "MRVL": {
+          "mcapB": 127.49,
+          "nwB": 4.12,
+          "eqB": 1.35
+        },
+        "MSFT": {
+          "mcapB": 3280.0,
+          "nwB": 117.32,
+          "eqB": 13.93
+        },
+        "MSTR": {
+          "mcapB": 27.65,
+          "nwB": 3.02,
+          "eqB": 1.38
+        },
+        "NBIS": {
+          "mcapB": 26.43,
+          "nwB": 3.18,
+          "eqB": 3.09
+        },
+        "NFLX": {
+          "mcapB": 246.34,
+          "nwB": 4.03,
+          "eqB": 2.28
+        },
+        "NKE": {
+          "mcapB": 50.63,
+          "nwB": 24.5,
+          "eqB": 10.74
+        },
+        "NOW": {
+          "mcapB": 82.98,
+          "nwB": 1.29,
+          "eqB": 0.07
+        },
+        "NVDA": {
+          "mcapB": 3020.0,
+          "nwB": 110.14,
+          "eqB": 113.13
+        },
+        "ORCL": {
+          "mcapB": 301.67,
+          "nwB": 133.67,
+          "eqB": 104.83
+        },
+        "PANW": {
+          "mcapB": 360.52,
+          "nwB": 3.28,
+          "eqB": 2.91
+        },
+        "PAYX": {
+          "mcapB": 40.11,
+          "nwB": 6.06,
+          "eqB": 4.12
+        },
+        "PDD": {
+          "mcapB": 124.49,
+          "nwB": 30.82,
+          "eqB": 31.41
+        },
+        "PLTR": {
+          "mcapB": 435.81,
+          "nwB": 65.29,
+          "eqB": 45.96
+        },
+        "REGN": {
+          "mcapB": 103.92,
+          "nwB": 5.79,
+          "eqB": 4.91
+        },
+        "RKLB": {
+          "mcapB": 35.82,
+          "nwB": 2.85,
+          "eqB": 2.67
+        },
+        "RKT": {
+          "mcapB": 42.2,
+          "nwB": 23.8,
+          "eqB": 17.55
+        },
+        "RL": {
+          "mcapB": 22.57,
+          "nwB": 15.54,
+          "eqB": 8.81
+        },
+        "SBUX": {
+          "mcapB": 118.79,
+          "nwB": 3.56,
+          "eqB": 1.59
+        },
+        "SCHW": {
+          "mcapB": 159.59,
+          "nwB": 13.28,
+          "eqB": 8.89
+        },
+        "SHOP": {
+          "mcapB": 188.09,
+          "nwB": 12.7,
+          "eqB": 12.31
+        },
+        "SMCI": {
+          "mcapB": 14.75,
+          "nwB": 1.19,
+          "eqB": 1.27
+        },
+        "SPCX": {
+          "mcapB": 1890.0,
+          "nwB": 503.4,
+          "eqB": 705.97
+        },
+        "STLD": {
+          "mcapB": 30.28,
+          "nwB": 1.08,
+          "eqB": 1.14
+        },
+        "TDG": {
+          "mcapB": 68.88,
+          "nwB": 2.03,
+          "eqB": 0.8
+        },
+        "TSLA": {
+          "mcapB": 1380.0,
+          "nwB": 367.56,
+          "eqB": 138.08
+        },
+        "UBER": {
+          "mcapB": 123.64,
+          "nwB": 5.67,
+          "eqB": 2.65
+        },
+        "UHS": {
+          "mcapB": 10.28,
+          "nwB": 1.76,
+          "eqB": 1.89
+        },
+        "WDAY": {
+          "mcapB": 39.59,
+          "nwB": 12.87,
+          "eqB": 7.77
+        },
+        "XYZ": {
+          "mcapB": 44.84,
+          "nwB": 8.88,
+          "eqB": 4.72
         }
       }
     }
