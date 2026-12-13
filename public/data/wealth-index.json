@@ -9,9 +9,9 @@
     "foundersCount": 111,
     "buildersCount": 166,
     "matchedCompaniesCount": 134,
-    "totalUniqueMarketCapUsd": 40631731226300,
+    "totalUniqueMarketCapUsd": 40631681226300,
     "totalUniqueEmployees": 10526036,
-    "generatedAt": "2026-12-12T11:43:08.050743+00:00",
+    "generatedAt": "2026-12-13T09:27:12.109401+00:00",
     "forbesTimestamp": "2026-12-12T01:50:02.137000+00:00"
   },
   "people": [
@@ -16452,17 +16452,17 @@
           "coFoundersNamed": [
             "Marty Horton"
           ],
-          "marketCapUsd": 38450000000,
+          "marketCapUsd": 38400000000,
           "revenueUsd": 33040000000,
           "employees": 14030,
           "sharePriceUsd": 148.31,
           "personalShares": 7175000,
           "personalStakeUsd": 1064124250,
           "ownershipPct": 2.77,
-          "wealthCreatedForOthersUsd": 37385875750,
-          "coFounderSplitWealthUsd": 37385875750,
+          "wealthCreatedForOthersUsd": 37335875750,
+          "coFounderSplitWealthUsd": 37335875750,
           "coFounderSplitStakeUsd": 1064124250,
-          "wealthMultiplier": 35.13,
+          "wealthMultiplier": 35.09,
           "dataSources": [
             "Forbes RTB",
             "StockAnalysis",
@@ -16471,12 +16471,12 @@
           "note": null
         }
       ],
-      "totalMarketCapAttributedUsd": 38450000000,
+      "totalMarketCapAttributedUsd": 38400000000,
       "totalPersonalStakeUsd": 1064124250,
-      "totalWealthCreatedFullUsd": 37385875750,
-      "totalWealthCreatedSplitUsd": 37385875750,
-      "aggregateMultiplierFull": 35.13,
-      "aggregateMultiplierSplit": 35.13,
+      "totalWealthCreatedFullUsd": 37335875750,
+      "totalWealthCreatedSplitUsd": 37335875750,
+      "aggregateMultiplierFull": 35.09,
+      "aggregateMultiplierSplit": 35.09,
       "totalEmployees": 14030,
       "totalRevenueUsd": 33040000000,
       "excludedHoldings": []
@@ -16689,17 +16689,17 @@
           "coFoundersNamed": [
             "Reagan Horton"
           ],
-          "marketCapUsd": 38450000000,
+          "marketCapUsd": 38400000000,
           "revenueUsd": 33040000000,
           "employees": 14030,
           "sharePriceUsd": 148.31,
           "personalShares": 14685000,
           "personalStakeUsd": 2177932350,
-          "ownershipPct": 5.66,
-          "wealthCreatedForOthersUsd": 36272067650,
-          "coFounderSplitWealthUsd": 36272067650,
+          "ownershipPct": 5.67,
+          "wealthCreatedForOthersUsd": 36222067650,
+          "coFounderSplitWealthUsd": 36222067650,
           "coFounderSplitStakeUsd": 2177932350,
-          "wealthMultiplier": 16.65,
+          "wealthMultiplier": 16.63,
           "dataSources": [
             "Forbes RTB",
             "StockAnalysis",
@@ -16708,12 +16708,12 @@
           "note": null
         }
       ],
-      "totalMarketCapAttributedUsd": 38450000000,
+      "totalMarketCapAttributedUsd": 38400000000,
       "totalPersonalStakeUsd": 2177932350,
-      "totalWealthCreatedFullUsd": 36272067650,
-      "totalWealthCreatedSplitUsd": 36272067650,
-      "aggregateMultiplierFull": 16.65,
-      "aggregateMultiplierSplit": 16.65,
+      "totalWealthCreatedFullUsd": 36222067650,
+      "totalWealthCreatedSplitUsd": 36222067650,
+      "aggregateMultiplierFull": 16.63,
+      "aggregateMultiplierSplit": 16.63,
       "totalEmployees": 14030,
       "totalRevenueUsd": 33040000000,
       "excludedHoldings": []
@@ -16765,17 +16765,17 @@
           "coFoundersNamed": [
             "Ryan Horton"
           ],
-          "marketCapUsd": 38450000000,
+          "marketCapUsd": 38400000000,
           "revenueUsd": 33040000000,
           "employees": 14030,
           "sharePriceUsd": 148.31,
           "personalShares": 14715000,
           "personalStakeUsd": 2182381650,
           "ownershipPct": 5.68,
-          "wealthCreatedForOthersUsd": 36267618350,
-          "coFounderSplitWealthUsd": 36267618350,
+          "wealthCreatedForOthersUsd": 36217618350,
+          "coFounderSplitWealthUsd": 36217618350,
           "coFounderSplitStakeUsd": 2182381650,
-          "wealthMultiplier": 16.62,
+          "wealthMultiplier": 16.6,
           "dataSources": [
             "Forbes RTB",
             "StockAnalysis",
@@ -16784,12 +16784,12 @@
           "note": null
         }
       ],
-      "totalMarketCapAttributedUsd": 38450000000,
+      "totalMarketCapAttributedUsd": 38400000000,
       "totalPersonalStakeUsd": 2182381650,
-      "totalWealthCreatedFullUsd": 36267618350,
-      "totalWealthCreatedSplitUsd": 36267618350,
-      "aggregateMultiplierFull": 16.62,
-      "aggregateMultiplierSplit": 16.62,
+      "totalWealthCreatedFullUsd": 36217618350,
+      "totalWealthCreatedSplitUsd": 36217618350,
+      "aggregateMultiplierFull": 16.6,
+      "aggregateMultiplierSplit": 16.6,
       "totalEmployees": 14030,
       "totalRevenueUsd": 33040000000,
       "excludedHoldings": []
