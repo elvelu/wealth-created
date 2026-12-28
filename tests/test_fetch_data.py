@@ -69,6 +69,21 @@ class ClassifyMatchRegressionTests(unittest.TestCase):
         inc, *_ = fd.classify_match(person, "APP", "AppLovin", 3e9)
         self.assertFalse(inc)
 
+    def test_cofounded_past_tense_matches_cofounder(self) -> None:
+        person = {
+            "uri": "synthetic-cofounded",
+            "personName": "Fred Builder",
+            "finalWorth": 4000,
+            "source": "Software",
+            "selfMade": True,
+            "selfMadeRank": 8,
+            "bios": ["Fred Builder cofounded enterprise software company ServiceNow in 2004."],
+            "abouts": [],
+        }
+        inc, role, *_ = fd.classify_match(person, "NOW", "ServiceNow", 1e9)
+        self.assertTrue(inc)
+        self.assertEqual(role, "Co-Founder")
+
 
 if __name__ == "__main__":
     unittest.main()

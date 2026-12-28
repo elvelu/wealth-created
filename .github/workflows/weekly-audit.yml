@@ -1,0 +1,53 @@
+name: Weekly Health & Improvement Audit
+
+on:
+  schedule:
+    - cron: '0 14 * * 1' # Every Monday at 14:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  weekly-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: python scripts/audit_data.py
+
+      - name: Generate weekly health & improvement report
+        run: |
+          python scripts/weekly_health_report.py weekly_report.md
+          echo "" >> weekly_report.md
+          echo "### 5. Dependency & Security Check" >> weekly_report.md
+          echo '```' >> weekly_report.md
+          npm audit --omit=dev || true
+          echo '```' >> weekly_report.md
+
+      - name: Update pinned Weekly Audit GitHub Issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="Weekly Site Health & Improvement Audit"
+          EXISTING=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue edit "$EXISTING" --body-file weekly_report.md
+            echo "Updated existing weekly audit issue #$EXISTING"
+          else
+            gh issue create --title "$TITLE" --body-file weekly_report.md
+            echo "Created new weekly audit issue"
+          fi

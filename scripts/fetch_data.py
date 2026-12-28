@@ -1169,6 +1169,20 @@ CURATED_ATTRIBUTIONS: dict[tuple[str, str], dict[str, Any]] = {
         "named": ["Vivek Ramaswamy"],
         "note": None,
     },
+    ("kimbal-musk", "TSLA"): {
+        "role": "Family / Heir",
+        "role_detail": "Board Director & Brother of Co-Founder Elon Musk",
+        "divisor": 1,
+        "named": ["Kimbal Musk"],
+        "note": None,
+    },
+    ("kimbal-musk", "SPCX"): {
+        "role": "Family / Heir",
+        "role_detail": "Former Board Director & Brother of Founder Elon Musk",
+        "divisor": 1,
+        "named": ["Kimbal Musk"],
+        "note": None,
+    },
 }
 
 # Explicit exclusions where Forbes links a ticker via M&A rollover, passive portfolio, or data quirk.
@@ -1574,9 +1588,9 @@ def classify_match(
         if INVESTOR_SENTENCE_RE.search(sent):
             is_explicit_investor_in_co = True
             continue
-        if re.search(r"\b(cofound|co-found|co-created|cofounder|co-founder)\b", sent):
+        if re.search(r"\b(co-?found(?:ed|er|ers|ing)?|co-?creat(?:ed|or|ors)?)\b", sent):
             is_cofounder = True
-        elif re.search(r"\b(founded|founder|started|launched)\b", sent):
+        elif re.search(r"\b(founded|founder|founders|started|launched)\b", sent):
             is_founder = True
 
     if is_strict_investor and not (is_founder or is_cofounder):

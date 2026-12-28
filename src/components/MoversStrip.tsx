@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { TrendingDown, TrendingUp } from 'lucide-react';
+import { Sparkles, TrendingDown, TrendingUp } from 'lucide-react';
 import { formatCurrencyCompact } from '../utils/format';
 import type { CaptureBasis, DisplayEntry, WealthHistoryData } from '../types/wealth';
 
@@ -28,10 +28,17 @@ export function MoversStrip({
 }: MoversStripProps) {
   const [windowKey, setWindowKey] = useState<WindowKey>('7d');
 
-  const { gainers, decliners, startDate, endDate } = useMemo(() => {
+  const { gainers, decliners, newEntrants, totalDeltaUsd, startDate, endDate } = useMemo(() => {
     const days = history?.days ?? [];
     if (days.length < 2) {
-      return { gainers: [] as MoverItem[], decliners: [] as MoverItem[], startDate: '', endDate: '' };
+      return {
+        gainers: [] as MoverItem[],
+        decliners: [] as MoverItem[],
+        newEntrants: [] as { entry: DisplayEntry; ticker: string }[],
+        totalDeltaUsd: 0,
+        startDate: '',
+        endDate: '',
+      };
     }
 
     const lookback = windowKey === '7d' ? 7 : windowKey === '14d' ? 14 : 30;
@@ -40,15 +47,29 @@ export function MoversStrip({
     const baseDay = days[compareIdx];
 
     const isNw = captureBasis === 'netWorth';
+    const totalDelta =
+      ((isNw ? latestDay.totalFoundersCreatedNwB : latestDay.totalFoundersCreatedEqB) -
+        (isNw ? baseDay.totalFoundersCreatedNwB : baseDay.totalFoundersCreatedEqB)) *
+      1e9;
+
     const founderEntries = entries.filter((e) => e.isFounder);
     const seenKeys = new Set<string>();
     const movers: MoverItem[] = [];
+    const entrants: { entry: DisplayEntry; ticker: string }[] = [];
 
     for (const entry of founderEntries) {
       const tickers = entry.attributions.map((a) => a.ticker).sort();
       const key = tickers.join(',');
       if (!key || seenKeys.has(key)) continue;
       seenKeys.add(key);
+
+      // Detect newly added mega-cap entrants (>= $100B cap) that were absent at baseDay
+      const isNewMajor =
+        tickers.some((t) => !baseDay.companies[t] && Boolean(latestDay.companies[t])) &&
+        entry.marketCapUsd >= 100e9;
+      if (isNewMajor) {
+        entrants.push({ entry, ticker: tickers.join(', ') });
+      }
 
       let baseMcap = 0;
       let baseKept = 0;
@@ -101,6 +122,8 @@ export function MoversStrip({
     return {
       gainers: gainersList,
       decliners: declinersList,
+      newEntrants: entrants.sort((a, b) => b.entry.marketCapUsd - a.entry.marketCapUsd).slice(0, 3),
+      totalDeltaUsd: totalDelta,
       startDate: baseDay.date,
       endDate: latestDay.date,
     };
@@ -113,8 +136,20 @@ export function MoversStrip({
       <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0B7A5C]">
-              Live Market Pulse · {startDate} → {endDate}
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0B7A5C]">
+              <span>
+                Live Market Pulse · {startDate} → {endDate}
+              </span>
+              <span
+                className={`rounded-xs px-1.5 py-0.5 font-mono text-[10px] tracking-normal ${
+                  totalDeltaUsd >= 0
+                    ? 'bg-[#0B7A5C]/10 text-[#075942]'
+                    : 'bg-amber-50 text-[#B45309]'
+                }`}
+              >
+                Index {totalDeltaUsd >= 0 ? '+' : ''}
+                {formatCurrencyCompact(totalDeltaUsd)}
+              </span>
             </div>
             <h3 className="mt-1 font-serif text-xl font-bold tracking-tight text-[#111111] sm:text-2xl">
               Biggest Public Wealth Movers
@@ -144,6 +179,30 @@ export function MoversStrip({
             ))}
           </div>
         </div>
+
+        {/* Notable New Mega-Cap Entrants Badge Strip */}
+        {newEntrants.length > 0 && (
+          <div className="mt-3.5 flex flex-wrap items-center gap-2 rounded-sm border border-[#0B7A5C]/25 bg-[#ECFDF5]/60 px-3.5 py-2 text-xs">
+            <span className="inline-flex items-center gap-1 font-semibold uppercase tracking-wider text-[10px] text-[#075942]">
+              <Sparkles className="h-3 w-3" />
+              New to Index ({windowKey.toUpperCase()}):
+            </span>
+            {newEntrants.map((item) => (
+              <button
+                key={item.entry.id}
+                type="button"
+                onClick={() => onSelectEntry(item.entry)}
+                className="inline-flex items-center gap-1.5 rounded-sm border border-[#0B7A5C]/30 bg-white px-2 py-0.5 text-xs font-medium text-[#111111] hover:border-[#0B7A5C] hover:text-[#0B7A5C] transition-colors cursor-pointer"
+              >
+                <span className="font-serif font-bold">{item.entry.displayName}</span>
+                <span className="font-mono text-[10px] text-[#5C5C58]">{item.ticker}</span>
+                <span className="font-mono text-[11px] font-semibold text-[#0B7A5C]">
+                  {formatCurrencyCompact(item.entry.marketCapUsd)}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           {/* Top Gainers */}

@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import { TrendSparkline } from './TrendSparkline';
 import { getCompanyAttributionMath } from '../utils/aggregation';
-import { downloadEntryShareCard } from '../utils/shareCard';
 import {
   formatCurrencyCompact,
   formatMultiplier,
@@ -59,6 +58,9 @@ function DrawerPortrait({ person, large = false }: { person: PersonEntry; large?
     <img
       src={safeUrl}
       alt={person.name}
+      width={large ? 80 : 40}
+      height={large ? 80 : 40}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={
@@ -217,7 +219,10 @@ export function PersonDrawer({
 
             <button
               type="button"
-              onClick={() => downloadEntryShareCard(entry, captureBasis)}
+              onClick={async () => {
+                const { downloadEntryShareCard } = await import('../utils/shareCard');
+                downloadEntryShareCard(entry, captureBasis);
+              }}
               className="inline-flex items-center gap-1.5 rounded-sm border border-[#E5E5E0] bg-[#F8F7F4] px-2.5 py-1.5 text-xs font-medium text-[#111111] hover:border-[#111111] transition-colors cursor-pointer"
               title="Download 1200x630 PNG share card"
               aria-label="Download PNG share card"

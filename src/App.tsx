@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Masthead } from './components/Masthead';
 import { HeroThesis } from './components/HeroThesis';
 import { MoversStrip } from './components/MoversStrip';
@@ -7,10 +7,10 @@ import { FilterBar } from './components/FilterBar';
 import { SectorBreakdown } from './components/SectorBreakdown';
 import { LeaderboardTable } from './components/LeaderboardTable';
 import { HistoricalLegends, type HistoricalLiveCaps } from './components/HistoricalLegends';
+import { PortfolioLens } from './components/PortfolioLens';
 import { RippleEffectExplainer } from './components/RippleEffectExplainer';
 import { MethodologySection } from './components/MethodologySection';
 import { PersonDrawer } from './components/PersonDrawer';
-import { CompareModal } from './components/CompareModal';
 import { Footer } from './components/Footer';
 import { buildDisplayEntries } from './utils/aggregation';
 import {
@@ -31,6 +31,11 @@ import type {
   WealthHistoryData,
   WealthIndexData,
 } from './types/wealth';
+
+// Code-split secondary comparison modal so the initial landing bundle stays fast
+const CompareModal = lazy(() =>
+  import('./components/CompareModal').then((m) => ({ default: m.CompareModal })),
+);
 
 const DEFAULT_TITLE = 'Wealth Created for Others — The Counter-Forbes Index';
 
@@ -56,6 +61,7 @@ function parseInitialParams() {
       ? indexParam
       : 'all') as IndexFilter,
     sector: params.get('sector') || 'all',
+    country: params.get('country') || 'all',
     basis: (['netWorth', 'directEquity'].includes(basisParam ?? '')
       ? basisParam
       : 'netWorth') as CaptureBasis,
@@ -86,6 +92,7 @@ export function App() {
   const [roleFilter, setRoleFilter] = useState<RoleFilter>(initial.role);
   const [indexFilter, setIndexFilter] = useState<IndexFilter>(initial.index);
   const [sectorFilter, setSectorFilter] = useState<string>(initial.sector);
+  const [countryFilter, setCountryFilter] = useState<string>(initial.country);
   const [captureBasis, setCaptureBasis] = useState<CaptureBasis>(initial.basis);
   const [groupingMode, setGroupingMode] = useState<GroupingMode>(initial.grouping);
   const [sortKey, setSortKey] = useState<SortKey>(initial.sort);
@@ -143,13 +150,24 @@ export function App() {
     setOrDel('role', roleFilter, 'founders');
     setOrDel('index', indexFilter, 'all');
     setOrDel('sector', sectorFilter, 'all');
+    setOrDel('country', countryFilter, 'all');
     setOrDel('basis', captureBasis, 'netWorth');
     setOrDel('grouping', groupingMode, 'teams');
     setOrDel('sort', sortKey, 'wealthCreated');
     setOrDel('dir', sortDir, 'desc');
     setOrDel('q', searchQuery.trim(), '');
     window.history.replaceState(null, '', url.toString());
-  }, [roleFilter, indexFilter, sectorFilter, captureBasis, groupingMode, sortKey, sortDir, searchQuery]);
+  }, [
+    roleFilter,
+    indexFilter,
+    sectorFilter,
+    countryFilter,
+    captureBasis,
+    groupingMode,
+    sortKey,
+    sortDir,
+    searchQuery,
+  ]);
 
   // Handle browser Back/Forward navigation for open profile drawers
   useEffect(() => {
@@ -284,6 +302,7 @@ export function App() {
     setRoleFilter('founders');
     setIndexFilter('all');
     setSectorFilter('all');
+    setCountryFilter('all');
     setSortKey('wealthCreated');
     setSortDir('desc');
   }, []);
@@ -296,7 +315,7 @@ export function App() {
     };
   }, [allEntries]);
 
-  // Role + Index filtered base list (used to compute available sectors and SectorBreakdown)
+  // Role + Index filtered base list (used to compute available sectors, countries, and SectorBreakdown)
   const roleAndIndexEntries = useMemo(() => {
     return allEntries.filter((entry) => {
       if (roleFilter === 'founders' && !entry.isFounder) return false;
@@ -334,6 +353,21 @@ export function App() {
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   }, [roleAndIndexEntries]);
 
+  const availableCountries = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const entry of roleAndIndexEntries) {
+      const entryCountries = new Set(
+        entry.members.map((m) => m.country).filter((c): c is string => Boolean(c)),
+      );
+      for (const c of entryCountries) {
+        counts.set(c, (counts.get(c) ?? 0) + 1);
+      }
+    }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [roleAndIndexEntries]);
+
   const filteredEntries = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
@@ -341,6 +375,12 @@ export function App() {
       if (
         sectorFilter !== 'all' &&
         !entry.attributions.some((a) => (a.sector || 'Public Equity') === sectorFilter)
+      ) {
+        return false;
+      }
+      if (
+        countryFilter !== 'all' &&
+        !entry.members.some((m) => m.country === countryFilter)
       ) {
         return false;
       }
@@ -383,7 +423,7 @@ export function App() {
     });
 
     return list;
-  }, [roleAndIndexEntries, sectorFilter, searchQuery, captureBasis, sortKey, sortDir]);
+  }, [roleAndIndexEntries, sectorFilter, countryFilter, searchQuery, captureBasis, sortKey, sortDir]);
 
   const kpis = useMemo(() => {
     const companyMap = new Map<string, { marketCap: number; employees: number }>();
@@ -453,10 +493,14 @@ export function App() {
     Boolean(searchQuery.trim()) ||
     indexFilter !== 'all' ||
     sectorFilter !== 'all' ||
+    countryFilter !== 'all' ||
     roleFilter !== 'founders';
 
   const isFilteredForSparkline =
-    Boolean(searchQuery.trim()) || indexFilter !== 'all' || sectorFilter !== 'all';
+    Boolean(searchQuery.trim()) ||
+    indexFilter !== 'all' ||
+    sectorFilter !== 'all' ||
+    countryFilter !== 'all';
 
   return (
     <div className="min-h-screen bg-white text-[#111111]">
@@ -545,6 +589,9 @@ export function App() {
               sectorFilter={sectorFilter}
               sectors={availableSectors}
               onSectorFilterChange={setSectorFilter}
+              countryFilter={countryFilter}
+              countries={availableCountries}
+              onCountryFilterChange={setCountryFilter}
               captureBasis={captureBasis}
               onCaptureBasisChange={setCaptureBasis}
               groupingMode={groupingMode}
@@ -579,6 +626,13 @@ export function App() {
               onResetFilters={handleResetFilters}
             />
 
+            <PortfolioLens
+              people={data.people}
+              entries={allEntries}
+              sp500TotalMarketCapUsd={data.summary.sp500TotalMarketCapUsd}
+              onSelectEntry={handleSelectEntry}
+            />
+
             <HistoricalLegends liveCaps={historicalLiveCaps} />
             <RippleEffectExplainer amazonSnapshot={amazonSnapshot} />
             <MethodologySection
@@ -592,27 +646,32 @@ export function App() {
 
       <Footer summary={data?.summary ?? null} />
 
-      <PersonDrawer
-        entry={selectedEntry}
-        captureBasis={captureBasis}
-        groupingMode={groupingMode}
-        history={history}
-        onClose={() => handleSelectEntry(null)}
-        onCompareEntry={handleCompareEntry}
-        onSelectPersonUri={handleSelectPersonUri}
-      />
-
-      <CompareModal
-        open={compareOpen}
-        entries={allEntries}
-        leftId={compareLeftId}
-        rightId={compareRightId}
-        onChangeLeft={setCompareLeftId}
-        onChangeRight={setCompareRightId}
-        captureBasis={captureBasis}
-        history={history}
-        onClose={() => setCompareOpen(false)}
-      />
+      <Suspense fallback={null}>
+        {selectedEntry && (
+          <PersonDrawer
+            entry={selectedEntry}
+            captureBasis={captureBasis}
+            groupingMode={groupingMode}
+            history={history}
+            onClose={() => handleSelectEntry(null)}
+            onCompareEntry={handleCompareEntry}
+            onSelectPersonUri={handleSelectPersonUri}
+          />
+        )}
+        {compareOpen && (
+          <CompareModal
+            open={compareOpen}
+            entries={allEntries}
+            leftId={compareLeftId}
+            rightId={compareRightId}
+            onChangeLeft={setCompareLeftId}
+            onChangeRight={setCompareRightId}
+            captureBasis={captureBasis}
+            history={history}
+            onClose={() => setCompareOpen(false)}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

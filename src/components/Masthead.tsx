@@ -38,6 +38,9 @@ export function Masthead({ summary, onFocusSearch }: MastheadProps) {
             <a href="#leaderboard" className="hover:text-white transition-colors">
               Rankings
             </a>
+            <a href="#portfolio-lens" className="hidden sm:inline hover:text-white transition-colors">
+              S&amp;P 500 Lens
+            </a>
             <a href="#ripple-effects" className="hover:text-white transition-colors">
               Ripple Effects
             </a>

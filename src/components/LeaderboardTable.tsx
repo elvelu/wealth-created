@@ -58,7 +58,10 @@ function SingleAvatar({
     <img
       src={safeUrl}
       alt={name}
+      width={40}
+      height={40}
       loading="lazy"
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={`h-10 w-10 shrink-0 rounded-full object-cover bg-[#F8F7F4] ${

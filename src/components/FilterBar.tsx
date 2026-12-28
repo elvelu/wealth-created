@@ -19,6 +19,9 @@ interface FilterBarProps {
   sectorFilter: string;
   sectors: { name: string; count: number }[];
   onSectorFilterChange: (s: string) => void;
+  countryFilter: string;
+  countries: { name: string; count: number }[];
+  onCountryFilterChange: (c: string) => void;
   captureBasis: CaptureBasis;
   onCaptureBasisChange: (b: CaptureBasis) => void;
   groupingMode: GroupingMode;
@@ -43,6 +46,9 @@ export function FilterBar({
   sectorFilter,
   sectors,
   onSectorFilterChange,
+  countryFilter,
+  countries,
+  onCountryFilterChange,
   captureBasis,
   onCaptureBasisChange,
   groupingMode,
@@ -181,6 +187,31 @@ export function FilterBar({
                   {sectors.map((s) => (
                     <option key={s.name} value={s.name}>
                       {s.name} ({s.count})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {countries.length > 1 && (
+              <div className="flex items-center gap-1">
+                <label htmlFor="country-select" className="sr-only">
+                  Filter by Country
+                </label>
+                <select
+                  id="country-select"
+                  value={countryFilter}
+                  onChange={(e) => onCountryFilterChange(e.target.value)}
+                  className={`rounded-full border px-2.5 py-1 text-xs font-medium focus:border-[#0B7A5C] focus:outline-none cursor-pointer ${
+                    countryFilter !== 'all'
+                      ? 'border-[#0B7A5C] bg-[#0B7A5C]/10 text-[#075942]'
+                      : 'border-[#E5E5E0] bg-white text-[#5C5C58]'
+                  }`}
+                >
+                  <option value="all">All Countries</option>
+                  {countries.map((c) => (
+                    <option key={c.name} value={c.name}>
+                      {c.name} ({c.count})
                     </option>
                   ))}
                 </select>
