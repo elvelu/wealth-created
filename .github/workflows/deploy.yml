@@ -8,43 +8,47 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python (for scheduled/manual live data refresh)
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      - name: Set up Python (for scheduled/manual live data refresh & audit)
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Refresh live Forbes & Index data
+      - name: Refresh & audit live Forbes & Index data
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
-          if python scripts/fetch_data.py && python -c "import json; d=json.load(open('public/data/wealth-index.json')); assert len(d['people'])>=50"; then
-            echo "Live data refresh succeeded and passed validation."
+          if python scripts/fetch_data.py && python scripts/audit_data.py; then
+            echo "Live data refresh succeeded and passed integrity audit."
           else
-            echo "Warning: live data refresh failed or incomplete; restoring committed snapshot."
-            git checkout -- public/data/wealth-index.json public/data/history.json || true
+            echo "Warning: live data refresh failed or did not pass audit; restoring committed snapshot."
+            git checkout -- public/data/wealth-index.json public/data/history.json public/sitemap.xml || true
           fi
+
+      - name: Audit committed dataset integrity
+        run: python scripts/audit_data.py
 
       - name: Commit updated data snapshot
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet public/data/wealth-index.json public/data/history.json; then
-            git add public/data/wealth-index.json public/data/history.json
+          if ! git diff --quiet public/data/wealth-index.json public/data/history.json public/sitemap.xml; then
+            git add public/data/wealth-index.json public/data/history.json public/sitemap.xml
             git commit -m "chore(data): daily live wealth index refresh [skip ci]"
             git push origin HEAD:main
           else
@@ -56,6 +60,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -67,7 +73,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            npx wrangler pages deploy dist --project-name=wealth-created
+            npx --yes wrangler@3.114.15 pages deploy dist --project-name=wealth-created
           else
             echo "Cloudflare Pages token secrets not set; skipping direct wrangler deploy."
           fi
@@ -78,6 +84,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4

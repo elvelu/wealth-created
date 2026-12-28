@@ -66,6 +66,47 @@ export function getEntryRankDelta(entry: DisplayEntry, basis: CaptureBasis): num
   return basis === 'netWorth' ? entry.rankDeltaNetWorth : entry.rankDeltaDirectEquity;
 }
 
+export function getEntryTeamWeightPct(entry: DisplayEntry, basis: CaptureBasis): number | null {
+  return basis === 'netWorth' ? entry.teamWeightPct : entry.teamWeightEqPct;
+}
+
+/**
+ * Defense-in-depth validator ensuring external image URLs strictly use HTTPS.
+ */
+export function sanitizeHttpsUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+  const normalized = trimmed.startsWith('//')
+    ? `https:${trimmed}`
+    : trimmed.startsWith('http://')
+      ? `https://${trimmed.slice('http://'.length)}`
+      : trimmed;
+  try {
+    const parsed = new URL(normalized);
+    if (parsed.protocol !== 'https:') return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * RFC 4180 CSV escaper with CWE-1236 spreadsheet formula-injection protection.
+ */
+export function escapeCsvCell(val: string | number | null | undefined): string {
+  if (val == null) return '';
+  let s = String(val);
+  // Neutralize leading spreadsheet formula triggers on non-numeric string values
+  if (typeof val !== 'number' && /^[=+\-@\t\r]/.test(s)) {
+    s = `'${s}`;
+  }
+  if (/[",\n\r]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
 export function roleBadgeClasses(role: RoleCategory): string {
   switch (role) {
     case 'Founder':

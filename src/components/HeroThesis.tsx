@@ -1,9 +1,16 @@
+import { useMemo } from 'react';
 import { Quote, TrendingUp, Users, Layers, ShieldCheck, ExternalLink } from 'lucide-react';
 import { TrendSparkline } from './TrendSparkline';
-import { formatCurrencyCompact, formatEmployees, formatMultiplier, formatPercent } from '../utils/format';
+import {
+  formatCurrencyCompact,
+  formatEmployees,
+  formatMultiplier,
+  formatPercent,
+} from '../utils/format';
 import type {
   AmazonLiveSnapshot,
   CaptureBasis,
+  DisplayEntry,
   GroupingMode,
   RoleFilter,
   WealthHistoryData,
@@ -15,6 +22,9 @@ interface HeroThesisProps {
   aggregateMultiplier: number;
   totalEmployees: number;
   visibleCount: number;
+  filteredEntries: DisplayEntry[];
+  isFiltered: boolean;
+  sp500SharePct: number | null;
   roleFilter: RoleFilter;
   captureBasis: CaptureBasis;
   groupingMode: GroupingMode;
@@ -28,6 +38,9 @@ export function HeroThesis({
   aggregateMultiplier,
   totalEmployees,
   visibleCount,
+  filteredEntries,
+  isFiltered,
+  sp500SharePct,
   roleFilter,
   captureBasis,
   groupingMode,
@@ -45,12 +58,47 @@ export function HeroThesis({
 
   const isNetWorthBasis = captureBasis === 'netWorth';
 
-  const aggregatePoints =
-    history?.days.map((d) => ({
-      date: d.date,
-      value:
-        (isNetWorthBasis ? d.totalFoundersCreatedNwB : d.totalFoundersCreatedEqB) * 1e9,
-    })) ?? [];
+  // Keep the embedded sparkline aligned with the active filter scope (history.json tracks founders)
+  const aggregatePoints = useMemo(() => {
+    if (!history?.days.length || roleFilter !== 'founders') return [];
+
+    if (!isFiltered) {
+      return history.days.map((d) => ({
+        date: d.date,
+        value: (isNetWorthBasis ? d.totalFoundersCreatedNwB : d.totalFoundersCreatedEqB) * 1e9,
+      }));
+    }
+
+    const activeTickers = new Set<string>();
+    for (const entry of filteredEntries) {
+      for (const a of entry.attributions) {
+        activeTickers.add(a.ticker);
+      }
+    }
+    if (activeTickers.size === 0) return [];
+
+    const pts: { date: string; value: number }[] = [];
+    for (const day of history.days) {
+      let dayMcap = 0;
+      let dayKept = 0;
+      let found = false;
+      for (const t of activeTickers) {
+        const comp = day.companies[t];
+        if (comp) {
+          found = true;
+          dayMcap += comp.mcapB * 1e9;
+          dayKept += (isNetWorthBasis ? comp.nwB : comp.eqB) * 1e9;
+        }
+      }
+      if (found && dayMcap > 0) {
+        pts.push({
+          date: day.date,
+          value: Math.max(0, dayMcap - Math.min(dayKept, dayMcap)),
+        });
+      }
+    }
+    return pts;
+  }, [history, roleFilter, isFiltered, isNetWorthBasis, filteredEntries]);
 
   return (
     <section className="border-b border-[#E5E5E0] bg-[#F8F7F4]">
@@ -61,7 +109,7 @@ export function HeroThesis({
             <a
               href="https://www.davidsenra.com/episode/tobi-lutke-2"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-sm border border-[#0B7A5C]/25 bg-white px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#0B7A5C] hover:border-[#0B7A5C] transition-colors"
             >
               Inspired by Jeff Bezos &amp; David Senra&apos;s Founders Podcast
@@ -78,7 +126,7 @@ export function HeroThesis({
               <a
                 href="https://www.davidsenra.com/episode/tobi-lutke-2"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="font-medium text-[#111111] underline decoration-[#0B7A5C]/40 underline-offset-2 hover:text-[#0B7A5C]"
               >
                 David Senra &amp; Tobi Lütke discussed on <em>Founders</em>
@@ -137,7 +185,7 @@ export function HeroThesis({
                     <a
                       href="https://www.aboutamazon.com/news/company-news/2020-letter-to-shareholders"
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="text-[#0B7A5C] hover:underline"
                     >
                       2020 Final Shareholder Letter
@@ -171,8 +219,18 @@ export function HeroThesis({
                 <span>
                   Measured on <strong className="text-[#111111]">S&amp;P 500</strong> and{' '}
                   <strong className="text-[#111111]">Nasdaq-100</strong> equities matched against
-                  live Forbes Real-Time Billionaires, grouping co-founders into unified teams so no
-                  company is double-counted.
+                  live Forbes Real-Time Billionaires
+                  {sp500SharePct != null && sp500SharePct > 0 ? (
+                    <>
+                      {' '}— living founders tracked here account for{' '}
+                      <strong className="font-mono text-[#0B7A5C]">
+                        {formatPercent(sp500SharePct)}
+                      </strong>{' '}
+                      of total S&amp;P 500 market cap.
+                    </>
+                  ) : (
+                    ', grouping co-founders into unified teams so no company is double-counted.'
+                  )}
                 </span>
               </div>
             </div>
@@ -195,7 +253,11 @@ export function HeroThesis({
             {aggregatePoints.length >= 2 && (
               <TrendSparkline
                 points={aggregatePoints}
-                title={`All Founders (${aggregatePoints.length}d)`}
+                title={
+                  isFiltered
+                    ? `Filtered View (${aggregatePoints.length}d)`
+                    : `All Founders (${aggregatePoints.length}d)`
+                }
                 compact
               />
             )}

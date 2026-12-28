@@ -1,19 +1,16 @@
 import { Download, FileSpreadsheet, FileJson, History } from 'lucide-react';
 import type { DisplayEntry, IndexSummary, WealthHistoryData } from '../types/wealth';
-import { formatCurrencyCompact, formatEmployees, formatSnapshotDate } from '../utils/format';
+import {
+  escapeCsvCell,
+  formatCurrencyCompact,
+  formatEmployees,
+  formatSnapshotDate,
+} from '../utils/format';
 
 interface MethodologySectionProps {
   summary: IndexSummary | null;
   entries: DisplayEntry[];
   history: WealthHistoryData | null;
-}
-
-function escapeCsvCell(val: string | number | null | undefined): string {
-  const s = val == null ? '' : String(val);
-  if (/[",\n\r]/.test(s)) {
-    return `"${s.replace(/"/g, '""')}"`;
-  }
-  return s;
 }
 
 export function MethodologySection({
@@ -349,7 +346,7 @@ export function MethodologySection({
                 Strictly covers U.S. <strong>S&amp;P 500 ∪ Nasdaq-100</strong> equities matched to
                 the living <strong>Forbes Real-Time Billionaires</strong> list. Private ventures (
                 <strong>Stripe</strong>, <strong>OpenAI</strong>, <strong>ByteDance</strong>,{' '}
-                <strong>Anthropic</strong>), non-U.S. listings (LVMH, Inditex, Reliance), and
+                <strong>Databricks</strong>), non-U.S. listings (LVMH, Inditex, Reliance), and
                 deceased builders (<strong>Steve Jobs</strong>, <strong>Warren Buffett</strong>,{' '}
                 <strong>Sam Walton</strong>) are excluded from live leaderboard math and highlighted
                 in the Historical Hall of Fame.

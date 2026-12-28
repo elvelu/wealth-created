@@ -31,7 +31,10 @@ export function Masthead({ summary, onFocusSearch }: MastheadProps) {
               </>
             )}
           </div>
-          <nav className="flex items-center gap-4 text-neutral-300">
+          <nav aria-label="Primary navigation" className="flex items-center gap-4 text-neutral-300">
+            <a href="#movers" className="hover:text-white transition-colors">
+              Movers
+            </a>
             <a href="#leaderboard" className="hover:text-white transition-colors">
               Rankings
             </a>

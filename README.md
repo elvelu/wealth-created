@@ -28,10 +28,11 @@ In addition, **Founding Team Bucketing** groups co-founders of the same company 
   - Enriches every matched public company with live **Market Cap**, **TTM Revenue**, **Direct Employees**, and **Sector**.
   - Filters out passive investment portfolios, VC holdings, and M&A stock rollovers (transparently documenting them under *Excluded Holdings* in each person's profile drawer).
 - **Forbes-Inspired Editorial Interface:**
-  - Instant search across people, companies, tickers, sectors, and countries (`/` keyboard shortcut).
-  - Role tabs (**Founders**, **Founders & Builders**, **All Index Billionaires**), Index filters (`S&P 500`, `Nasdaq-100`, `Overlap`), and **Full Company vs. Co-Founder Split** mode.
-  - Stacked proportional bar charts comparing **Personal Stake Kept** vs. **Wealth Created for Others**.
-  - Slide-over profile drawer with exact equity math, Forbes rank delta (`▲` / `▼`), portraits when available, and a 4-layer **Incremental Ripple Effects** breakdown (outside equity, direct workforce, annual revenue output, and consumer surplus).
+  - Instant search across people, companies, tickers, sectors, and countries (`/` keyboard shortcut) with URL-synced filter state.
+  - Role tabs (**Founders**, **Founders & Builders**, **All Index Billionaires**), Index & Sector filters (`S&P 500`, `Nasdaq-100`, `Overlap`, clickable sector breakdown), **Total Net Worth vs. Direct Equity** basis, and **Founding Teams vs. Individuals** grouping.
+  - **Biggest Public Wealth Movers** (`7D` / `14D` / `30D`) and interactive hover-scrubbable historical sparklines powered by `public/data/history.json`.
+  - **Side-by-Side Builder Comparison** modal with presets and overlaid historical trends.
+  - Slide-over profile drawer with proportional multi-company equity math, Forbes rank delta (`▲` / `▼`), clickable founding team roster, downloadable **1200×630 PNG Share Cards**, and a 4-layer **Incremental Ripple Effects** breakdown.
 
 ---
 
@@ -44,35 +45,39 @@ npm install
 # Run the dev server
 npm run dev
 
-# Refresh live Forbes + S&P 500 / Nasdaq-100 data (Python 3.12 stdlib, no pip packages required)
+# Run frontend + Python classification unit tests
+npm test
+
+# Refresh live Forbes + S&P 500 / Nasdaq-100 data and run automated safety audit
 npm run refresh-data
 
-# Production build
+# Run the standalone data integrity & safety audit
+npm run audit-data
+
+# Production build (with strict CSP injection)
 npm run build
 ```
 
 ---
 
-## Daily Automatic Updates (GitHub Actions)
+## Daily Automatic Updates & Safety Audits (GitHub Actions)
 
-The workflow in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) automatically refreshes the live dataset and redeploys the site every day at **22:00 UTC** (after U.S. market close), or anytime you click **Run workflow** in the repository's **Actions** tab:
+The workflow in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) automatically refreshes the live dataset, audits it, tests it, and redeploys the site every day at **22:00 UTC** (after U.S. market close), or anytime you click **Run workflow** in the repository's **Actions** tab:
 
-1. Runs `python scripts/fetch_data.py` to fetch the latest S&P 500, Nasdaq-100, Forbes Real-Time Billionaires, and StockAnalysis fundamentals.
-2. Validates the generated `public/data/wealth-index.json` (falling back safely to the last committed snapshot if an upstream API temporarily errors).
-3. Commits updated data to `main` (`[skip ci]`) and builds/deploys the updated static bundle to GitHub Pages.
-
-To enable it on GitHub:
-- **Settings → Pages → Build and deployment → Source:** select **GitHub Actions**.
-- **Settings → Actions → General → Workflow permissions:** ensure **Read and write permissions** is enabled (requested by `contents: write` in the workflow).
+1. Runs `python scripts/fetch_data.py` to fetch the latest S&P 500, Nasdaq-100, Forbes Real-Time Billionaires, and StockAnalysis fundamentals, updating `wealth-index.json`, `history.json`, and `sitemap.xml`.
+2. Runs `python scripts/audit_data.py` to verify constituent counts, HTTPS-only portraits, regression guards against passive investor leaks and founder misclassifications, and historical continuity (falling back safely to the last committed snapshot if an upstream API errors).
+3. Runs `npm audit --audit-level=high`, `npm test`, and `npm run build` before deploying to GitHub Pages.
 
 ---
 
 ## Project Structure
 
-- `scripts/fetch_data.py` — Live data scraper/aggregator generating `public/data/wealth-index.json`
-- `public/data/wealth-index.json` — Committed snapshot of the matched & enriched dataset
-- `src/App.tsx` — Application shell, filtering, deduplicated KPIs, and deep-link routing
-- `src/components/` — Editorial components (`Masthead`, `HeroThesis`, `TopBuildersVisual`, `FilterBar`, `LeaderboardTable`, `PersonDrawer`, `RippleEffectExplainer`, `MethodologySection`, `Footer`)
+- `scripts/fetch_data.py` — Live data scraper/aggregator generating `public/data/wealth-index.json` & `history.json`
+- `scripts/audit_data.py` — Automated data integrity, security, and classification regression auditor
+- `scripts/backfill_history.py` — Daily historical series summarizer and git-history backfiller
+- `tests/` — Unit tests for frontend math/sanitization (`tests/wealth.test.ts`) and Python classification rules (`tests/test_fetch_data.py`)
+- `src/App.tsx` — Application shell, URL-synced filtering, deduplicated KPIs, and deep-link navigation
+- `src/components/` — Editorial components (`Masthead`, `HeroThesis`, `MoversStrip`, `TopBuildersVisual`, `FilterBar`, `SectorBreakdown`, `LeaderboardTable`, `PersonDrawer`, `CompareModal`, `HistoricalLegends`, `RippleEffectExplainer`, `MethodologySection`, `ErrorBoundary`, `Footer`)
 
 ---
 

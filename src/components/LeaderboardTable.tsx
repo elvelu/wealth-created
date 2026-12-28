@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { ArrowUpDown, ChevronDown, ChevronRight, Users } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronDown,
+  ChevronRight,
+  Scale,
+  Users,
+} from 'lucide-react';
 import {
   formatCurrencyCompact,
   formatEmployees,
@@ -9,15 +17,28 @@ import {
   getEntryMultiplier,
   getEntryRank,
   getEntryRankDelta,
+  getEntryTeamWeightPct,
   getEntryWealthCreated,
   roleBadgeClasses,
+  sanitizeHttpsUrl,
 } from '../utils/format';
-import type { CaptureBasis, DisplayEntry, PersonEntry } from '../types/wealth';
+import type {
+  CaptureBasis,
+  DisplayEntry,
+  PersonEntry,
+  SortDirection,
+  SortKey,
+} from '../types/wealth';
 
 interface LeaderboardTableProps {
   entries: DisplayEntry[];
   captureBasis: CaptureBasis;
+  sortKey: SortKey;
+  sortDir: SortDirection;
+  onToggleSort: (key: SortKey) => void;
   onSelectEntry: (entry: DisplayEntry) => void;
+  onCompareEntry: (entry: DisplayEntry) => void;
+  onResetFilters?: () => void;
 }
 
 function SingleAvatar({
@@ -30,13 +51,15 @@ function SingleAvatar({
   overlapping?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
-  if (!url || failed) return null;
+  const safeUrl = sanitizeHttpsUrl(url);
+  if (!safeUrl || failed) return null;
 
   return (
     <img
-      src={url}
+      src={safeUrl}
       alt={name}
       loading="lazy"
+      referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={`h-10 w-10 shrink-0 rounded-full object-cover bg-[#F8F7F4] ${
         overlapping ? 'border-2 border-white shadow-xs' : 'border border-[#D4D4CE]'
@@ -46,7 +69,7 @@ function SingleAvatar({
 }
 
 function TeamAvatarStack({ members }: { members: PersonEntry[] }) {
-  const withPics = members.filter((m) => Boolean(m.portraitUrl)).slice(0, 3);
+  const withPics = members.filter((m) => Boolean(sanitizeHttpsUrl(m.portraitUrl))).slice(0, 3);
   if (withPics.length === 0) return null;
   if (withPics.length === 1) {
     return <SingleAvatar url={withPics[0].portraitUrl} name={withPics[0].name} />;
@@ -88,10 +111,54 @@ function RankDeltaBadge({ delta }: { delta: number }) {
   );
 }
 
+function SortableHeader({
+  label,
+  columnKey,
+  activeKey,
+  sortDir,
+  onToggle,
+  align = 'right',
+}: {
+  label: string;
+  columnKey: SortKey;
+  activeKey: SortKey;
+  sortDir: SortDirection;
+  onToggle: (key: SortKey) => void;
+  align?: 'left' | 'right';
+}) {
+  const isActive = activeKey === columnKey;
+  return (
+    <button
+      type="button"
+      onClick={() => onToggle(columnKey)}
+      className={`inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer transition-colors hover:text-[#111111] focus:outline-none focus-visible:underline ${
+        align === 'right' ? 'justify-end ml-auto' : 'justify-start'
+      } ${isActive ? 'text-[#0B7A5C]' : 'text-[#5C5C58]'}`}
+      aria-label={`Sort by ${label}`}
+    >
+      <span>{label}</span>
+      {isActive ? (
+        sortDir === 'desc' ? (
+          <ArrowDown className="h-3 w-3" />
+        ) : (
+          <ArrowUp className="h-3 w-3" />
+        )
+      ) : (
+        <ArrowUpDown className="h-3 w-3 opacity-45" />
+      )}
+    </button>
+  );
+}
+
 export function LeaderboardTable({
   entries,
   captureBasis,
+  sortKey,
+  sortDir,
+  onToggleSort,
   onSelectEntry,
+  onCompareEntry,
+  onResetFilters,
 }: LeaderboardTableProps) {
   const [showAll, setShowAll] = useState(false);
   const visible = showAll ? entries : entries.slice(0, 25);
@@ -106,8 +173,18 @@ export function LeaderboardTable({
             No Matching Builders Found
           </h4>
           <p className="mt-1.5 text-sm text-[#5C5C58]">
-            Try clearing your search filter or switching to &ldquo;All Index Billionaires&rdquo;.
+            Try clearing your search or sector filter, or switching to &ldquo;All Index
+            Billionaires&rdquo;.
           </p>
+          {onResetFilters && (
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="mt-4 inline-flex items-center rounded-sm bg-[#111111] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#0B7A5C] transition-colors cursor-pointer"
+            >
+              Reset All Filters
+            </button>
+          )}
         </div>
       </section>
     );
@@ -122,8 +199,8 @@ export function LeaderboardTable({
               The Counter-Forbes Leaderboard
             </h3>
             <p className="mt-0.5 text-xs text-[#5C5C58]">
-              Click any row to inspect the full equity math, team roster, and incremental ripple
-              effects.
+              Click any row (or press Enter) to inspect exact equity math, team roster, and
+              incremental ripple effects. Click column headers to sort.
             </p>
           </div>
           <div className="text-xs text-[#5C5C58]">
@@ -137,16 +214,55 @@ export function LeaderboardTable({
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b-2 border-[#111111] bg-[#F8F7F4] text-[11px] font-semibold uppercase tracking-wider text-[#5C5C58]">
-                <th className="py-3 pl-3 pr-2 w-24">Rank</th>
+                <th className="py-3 pl-3 pr-2 w-28">
+                  <SortableHeader
+                    label="Rank"
+                    columnKey="rankDelta"
+                    activeKey={sortKey}
+                    sortDir={sortDir}
+                    onToggle={onToggleSort}
+                    align="left"
+                  />
+                </th>
                 <th className="py-3 px-2.5">Builder / Team</th>
                 <th className="py-3 px-2.5">Public Company(ies)</th>
-                <th className="py-3 px-2.5 text-right">Wealth Created</th>
                 <th className="py-3 px-2.5 text-right">
-                  {isNetWorthBasis ? 'Net Worth Kept' : 'Direct Stake'}
+                  <SortableHeader
+                    label="Wealth Created"
+                    columnKey="wealthCreated"
+                    activeKey={sortKey}
+                    sortDir={sortDir}
+                    onToggle={onToggleSort}
+                  />
                 </th>
-                <th className="py-3 px-2.5 text-right">Multiplier</th>
-                <th className="py-3 pl-2.5 pr-3 text-right">Direct Jobs</th>
-                <th className="w-7 pr-2" />
+                <th className="py-3 px-2.5 text-right">
+                  <SortableHeader
+                    label={isNetWorthBasis ? 'Net Worth Kept' : 'Direct Stake'}
+                    columnKey="netWorth"
+                    activeKey={sortKey}
+                    sortDir={sortDir}
+                    onToggle={onToggleSort}
+                  />
+                </th>
+                <th className="py-3 px-2.5 text-right">
+                  <SortableHeader
+                    label="Multiplier"
+                    columnKey="multiplier"
+                    activeKey={sortKey}
+                    sortDir={sortDir}
+                    onToggle={onToggleSort}
+                  />
+                </th>
+                <th className="py-3 pl-2.5 pr-2 text-right">
+                  <SortableHeader
+                    label="Direct Jobs"
+                    columnKey="employees"
+                    activeKey={sortKey}
+                    sortDir={sortDir}
+                    onToggle={onToggleSort}
+                  />
+                </th>
+                <th className="w-14 pr-2" aria-label="Actions" />
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5E5E0]">
@@ -159,16 +275,26 @@ export function LeaderboardTable({
                 const mult = getEntryMultiplier(entry, captureBasis);
                 const overallRank = getEntryRank(entry, captureBasis);
                 const rankDelta = getEntryRankDelta(entry, captureBasis);
+                const teamWeight = getEntryTeamWeightPct(entry, captureBasis);
                 const subKeptLabel =
-                  entry.teamWeightPct != null
-                    ? `${formatPercent(entry.teamWeightPct)} of team`
+                  teamWeight != null
+                    ? `${formatPercent(teamWeight)} of team`
                     : `${formatPercent(keptPct)} of cap`;
 
                 return (
                   <tr
                     key={entry.id}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`Inspect ${entry.displayName}, ${formatCurrencyCompact(created)} public wealth created`}
                     onClick={() => onSelectEntry(entry)}
-                    className="group cursor-pointer transition-colors hover:bg-[#F8F7F4]"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onSelectEntry(entry);
+                      }
+                    }}
+                    className="group cursor-pointer transition-colors hover:bg-[#F8F7F4] focus:outline-none focus-visible:bg-[#ECFDF5]/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0B7A5C]"
                   >
                     {/* Rank + Forbes Delta */}
                     <td className="py-3.5 pl-3 pr-2 align-middle">
@@ -278,12 +404,26 @@ export function LeaderboardTable({
                     </td>
 
                     {/* Direct Jobs */}
-                    <td className="py-3.5 pl-2.5 pr-3 text-right align-middle font-mono text-sm text-[#111111] tabular-nums">
+                    <td className="py-3.5 pl-2.5 pr-2 text-right align-middle font-mono text-sm text-[#111111] tabular-nums">
                       {formatEmployees(entry.totalEmployees)}
                     </td>
 
-                    <td className="pr-2 align-middle text-[#888882] group-hover:text-[#111111]">
-                      <ChevronRight className="h-4 w-4" />
+                    <td className="pr-2.5 align-middle">
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onCompareEntry(entry);
+                          }}
+                          title={`Compare ${entry.displayName} side-by-side`}
+                          aria-label={`Compare ${entry.displayName}`}
+                          className="rounded p-1 text-[#888882] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-[#E5E5E0]/60 hover:text-[#111111] transition-all cursor-pointer"
+                        >
+                          <Scale className="h-3.5 w-3.5" />
+                        </button>
+                        <ChevronRight className="h-4 w-4 text-[#888882] group-hover:text-[#111111]" />
+                      </div>
                     </td>
                   </tr>
                 );

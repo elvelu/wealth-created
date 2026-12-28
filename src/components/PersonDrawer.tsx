@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   X,
   Users,
@@ -12,8 +12,11 @@ import {
   Link2,
   Check,
   Info,
+  ImageDown,
 } from 'lucide-react';
 import { TrendSparkline } from './TrendSparkline';
+import { getCompanyAttributionMath } from '../utils/aggregation';
+import { downloadEntryShareCard } from '../utils/shareCard';
 import {
   formatCurrencyCompact,
   formatMultiplier,
@@ -23,8 +26,10 @@ import {
   getEntryMultiplier,
   getEntryRank,
   getEntryRankDelta,
+  getEntryTeamWeightPct,
   getEntryWealthCreated,
   roleBadgeClasses,
+  sanitizeHttpsUrl,
 } from '../utils/format';
 import type {
   CaptureBasis,
@@ -40,17 +45,21 @@ interface PersonDrawerProps {
   groupingMode: GroupingMode;
   history: WealthHistoryData | null;
   onClose: () => void;
+  onCompareEntry: (entry: DisplayEntry) => void;
+  onSelectPersonUri: (uri: string) => void;
 }
 
 function DrawerPortrait({ person, large = false }: { person: PersonEntry; large?: boolean }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [person.uri]);
-  if (!person.portraitUrl || failed) return null;
+  const safeUrl = sanitizeHttpsUrl(person.portraitUrl);
+  if (!safeUrl || failed) return null;
 
   return (
     <img
-      src={person.portraitUrl}
+      src={safeUrl}
       alt={person.name}
+      referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={
         large
@@ -67,29 +76,43 @@ export function PersonDrawer({
   groupingMode,
   history,
   onClose,
+  onCompareEntry,
+  onSelectPersonUri,
 }: PersonDrawerProps) {
   const [copied, setCopied] = useState(false);
+  const dialogRef = useRef<HTMLElement | null>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setCopied(false);
   }, [entry?.id]);
 
+  // Lock background scroll, manage focus, and close on Escape
   useEffect(() => {
     if (!entry) return;
+    prevFocusRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialogRef.current?.focus();
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+      prevFocusRef.current?.focus?.();
+    };
   }, [entry, onClose]);
 
+  // Only plot history.json time series for Founders/Co-Founders (since history.json tracks founding teams)
   const historicalPoints = useMemo(() => {
-    if (!entry || !history?.days.length) return [];
+    if (!entry || !entry.isFounder || !history?.days.length) return [];
     const tickers = entry.attributions.map((a) => a.ticker);
+    const activeWeightPct = getEntryTeamWeightPct(entry, captureBasis);
     const weightFactor =
-      groupingMode === 'individuals' && entry.teamWeightPct != null
-        ? entry.teamWeightPct / 100
-        : 1;
+      groupingMode === 'individuals' && activeWeightPct != null ? activeWeightPct / 100 : 1;
 
     const pts: { date: string; value: number }[] = [];
     for (const day of history.days) {
@@ -124,14 +147,13 @@ export function PersonDrawer({
   const wealthRank = getEntryRank(entry, captureBasis);
   const rankDelta = getEntryRankDelta(entry, captureBasis);
   const isNetWorthBasis = captureBasis === 'netWorth';
+  const activeWeightPct = getEntryTeamWeightPct(entry, captureBasis);
 
   const totalDirectStake = entry.members.reduce((acc, m) => acc + m.totalPersonalStakeUsd, 0);
   const totalForbesNw = entry.members.reduce((acc, m) => acc + m.forbesNetWorthUsd, 0);
   const externalNwGap = totalForbesNw - totalDirectStake;
   const hasLargeExternalFortune =
-    isNetWorthBasis &&
-    externalNwGap >= 20e9 &&
-    totalForbesNw > totalDirectStake * 1.4;
+    isNetWorthBasis && externalNwGap >= 20e9 && totalForbesNw > totalDirectStake * 1.4;
 
   const illustrativeAnnualPayroll = entry.totalEmployees * 85_000;
   const totalTeamNw = entry.members.reduce((acc, m) => acc + m.forbesNetWorthUsd, 0);
@@ -143,7 +165,7 @@ export function PersonDrawer({
   const shareText = `${entry.displayName} (${primaryCompany}) created ${formatCurrencyCompact(
     created,
   )} in public wealth for others (${formatMultiplier(mult)} per $1 kept) — via The Counter-Forbes Index`;
-  const xIntentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+  const xIntentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(
     shareText,
   )}&url=${encodeURIComponent(shareUrl)}`;
 
@@ -163,7 +185,9 @@ export function PersonDrawer({
       onClick={onClose}
     >
       <aside
-        className="relative h-full w-full max-w-2xl overflow-y-auto bg-white shadow-2xl border-l border-[#111111]"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="relative h-full w-full max-w-2xl overflow-y-auto bg-white shadow-2xl border-l border-[#111111] focus:outline-none"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -179,7 +203,29 @@ export function PersonDrawer({
             </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => onCompareEntry(entry)}
+              className="inline-flex items-center gap-1.5 rounded-sm border border-[#E5E5E0] bg-[#F8F7F4] px-2.5 py-1.5 text-xs font-medium text-[#111111] hover:border-[#111111] transition-colors cursor-pointer"
+              title="Compare side-by-side with another builder"
+              aria-label="Compare builder side-by-side"
+            >
+              <Scale className="h-3.5 w-3.5 text-[#5C5C58]" />
+              <span className="hidden md:inline">Compare</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => downloadEntryShareCard(entry, captureBasis)}
+              className="inline-flex items-center gap-1.5 rounded-sm border border-[#E5E5E0] bg-[#F8F7F4] px-2.5 py-1.5 text-xs font-medium text-[#111111] hover:border-[#111111] transition-colors cursor-pointer"
+              title="Download 1200x630 PNG share card"
+              aria-label="Download PNG share card"
+            >
+              <ImageDown className="h-3.5 w-3.5 text-[#0B7A5C]" />
+              <span className="hidden sm:inline">PNG Card</span>
+            </button>
+
             <button
               type="button"
               onClick={handleCopyLink}
@@ -194,7 +240,7 @@ export function PersonDrawer({
               ) : (
                 <>
                   <Link2 className="h-3.5 w-3.5 text-[#5C5C58]" />
-                  <span className="hidden sm:inline">Copy Link</span>
+                  <span className="hidden md:inline">Link</span>
                 </>
               )}
             </button>
@@ -202,12 +248,12 @@ export function PersonDrawer({
             <a
               href={xIntentUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-sm border border-[#111111] bg-[#111111] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-[#0B7A5C] hover:border-[#0B7A5C] transition-colors"
               aria-label="Share on X"
             >
               <Share2 className="h-3.5 w-3.5" />
-              <span>Share on X</span>
+              <span className="hidden sm:inline">Share</span>
             </a>
 
             <button
@@ -261,9 +307,9 @@ export function PersonDrawer({
               {!entry.isTeam && (
                 <div className="mt-2.5">
                   <a
-                    href={`https://www.forbes.com/profile/${lead.uri}/`}
+                    href={`https://www.forbes.com/profile/${encodeURIComponent(lead.uri)}/`}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-medium text-[#0B7A5C] hover:underline"
                   >
                     View Forbes Profile
@@ -404,12 +450,12 @@ export function PersonDrawer({
             </div>
           </div>
 
-          {/* Historical Time Series Sparkline */}
+          {/* Historical Time Series Sparkline (Founders only) */}
           {historicalPoints.length >= 2 && (
             <TrendSparkline
               points={historicalPoints}
               title={`Daily Wealth Created History (${isNetWorthBasis ? 'Total Net Worth Basis' : 'Direct Equity Basis'})`}
-              subtitle={`Tracked daily across ${entry.attributions.map((a) => a.ticker).join(', ')}`}
+              subtitle={`Tracked daily across ${entry.attributions.map((a) => a.ticker).join(', ')} · Hover or tap to inspect dates`}
             />
           )}
 
@@ -421,7 +467,8 @@ export function PersonDrawer({
               </h3>
               <p className="mt-1 text-xs text-[#5C5C58]">
                 Pooling the team prevents minor co-founder stakes from artificially inflating
-                multipliers and avoids counting the same company market cap multiple times.
+                multipliers and avoids double-counting company market cap. Click any co-founder to
+                inspect their individual slice.
               </p>
               <div className="mt-3 divide-y divide-[#E5E5E0] rounded-sm border border-[#E5E5E0] bg-white">
                 {entry.members.map((m, idx) => {
@@ -430,13 +477,17 @@ export function PersonDrawer({
                   return (
                     <div
                       key={m.uri}
-                      className="flex flex-wrap items-center justify-between gap-3 p-3.5"
+                      className="flex flex-wrap items-center justify-between gap-3 p-3.5 hover:bg-[#F8F7F4]/70 transition-colors"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => onSelectPersonUri(m.uri)}
+                        className="flex items-center gap-3 min-w-0 text-left cursor-pointer group"
+                      >
                         <DrawerPortrait person={m} />
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="font-serif text-sm font-bold text-[#111111]">
+                            <span className="font-serif text-sm font-bold text-[#111111] group-hover:text-[#0B7A5C] transition-colors">
                               {m.name}
                             </span>
                             {idx === 0 && (
@@ -449,7 +500,7 @@ export function PersonDrawer({
                             {m.attributions[0]?.roleDetail} · Forbes #{m.forbesRank}
                           </div>
                         </div>
-                      </div>
+                      </button>
 
                       <div className="flex items-center gap-4 text-right font-mono text-xs tabular-nums">
                         <div>
@@ -477,9 +528,9 @@ export function PersonDrawer({
                           </div>
                         </div>
                         <a
-                          href={`https://www.forbes.com/profile/${m.uri}/`}
+                          href={`https://www.forbes.com/profile/${encodeURIComponent(m.uri)}/`}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="text-[#0B7A5C] hover:text-[#075942]"
                           aria-label={`${m.name} Forbes profile`}
                         >
@@ -517,26 +568,25 @@ export function PersonDrawer({
             <h3 className="font-serif text-lg font-bold text-[#111111]">
               Public Company Attribution &amp; Fundamentals
             </h3>
-            {groupingMode === 'individuals' && entry.teamWeightPct != null && (
+            {groupingMode === 'individuals' && activeWeightPct != null && (
               <p className="mt-1 text-xs text-[#5C5C58]">
                 In Individuals mode, {entry.displayName}&apos;s attributed slice reflects their{' '}
-                <strong className="text-[#111111]">{formatPercent(entry.teamWeightPct)}</strong>{' '}
-                net-worth share of the {entry.teamMembersCount}-founder team.
+                <strong className="text-[#111111]">{formatPercent(activeWeightPct)}</strong>{' '}
+                {isNetWorthBasis ? 'net-worth' : 'direct-equity'} share of the{' '}
+                {entry.teamMembersCount}-founder team.
+              </p>
+            )}
+            {entry.attributions.length > 1 && isNetWorthBasis && (
+              <p className="mt-1 text-xs text-[#5C5C58]">
+                Multi-company builder: total Forbes net worth ({formatCurrencyCompact(kept)}) is
+                allocated proportionally across attributed companies by direct equity stake so the
+                company cards sum to the headline total.
               </p>
             )}
             <div className="mt-3 space-y-4">
               {entry.attributions.map((attr) => {
-                const attrMarketCap =
-                  groupingMode === 'individuals' && entry.teamWeightPct != null
-                    ? entry.marketCapUsd
-                    : attr.marketCapUsd;
-                const attrKept = isNetWorthBasis
-                  ? Math.min(kept, attrMarketCap)
-                  : Math.min(attr.personalStakeUsd, attrMarketCap);
-                const attrCreated =
-                  entry.attributions.length === 1
-                    ? created
-                    : Math.max(0, attrMarketCap - attrKept);
+                const { marketCapUsd: attrMarketCap, keptUsd: attrKept, createdUsd: attrCreated } =
+                  getCompanyAttributionMath(entry, attr, captureBasis, groupingMode);
 
                 return (
                   <div
@@ -573,8 +623,8 @@ export function PersonDrawer({
                     <div className="mt-3 grid grid-cols-3 gap-2 rounded-sm border border-[#E5E5E0] bg-white p-3 text-center font-mono">
                       <div>
                         <div className="font-sans text-[10px] font-semibold uppercase text-[#5C5C58]">
-                          {groupingMode === 'individuals' && entry.teamWeightPct != null
-                            ? `Attributed Cap (${formatPercent(entry.teamWeightPct)})`
+                          {groupingMode === 'individuals' && activeWeightPct != null
+                            ? `Attributed Cap (${formatPercent(activeWeightPct)})`
                             : 'Market Cap'}
                         </div>
                         <div className="mt-0.5 text-sm font-bold text-[#111111] tabular-nums">
@@ -585,7 +635,9 @@ export function PersonDrawer({
                         <div className="font-sans text-[10px] font-semibold uppercase text-[#B45309]">
                           −{' '}
                           {isNetWorthBasis
-                            ? 'Net Worth Kept'
+                            ? entry.attributions.length > 1
+                              ? 'Allocated Net Worth'
+                              : 'Net Worth Kept'
                             : `Direct Stake (${formatPercent(attr.ownershipPct)})`}
                         </div>
                         <div className="mt-0.5 text-sm font-bold text-[#B45309] tabular-nums">

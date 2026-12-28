@@ -950,6 +950,225 @@ CURATED_ATTRIBUTIONS: dict[tuple[str, str], dict[str, Any]] = {
         "named": ["Rupert Murdoch"],
         "note": None,
     },
+    # Anthropic (7 Co-Founders + CFO)
+    ("dario-amodei", "ANT"): {
+        "role": "Co-Founder",
+        "role_detail": "Co-Founder & CEO (Anthropic)",
+        "divisor": 7,
+        "named": [
+            "Dario Amodei",
+            "Daniela Amodei",
+            "Jack Clark",
+            "Jared Kaplan",
+            "Christopher Olah",
+            "Sam McCandlish",
+            "Tom Brown",
+        ],
+        "note": None,
+    },
+    ("daniela-amodei", "ANT"): {
+        "role": "Co-Founder",
+        "role_detail": "Co-Founder, President & Chair",
+        "divisor": 7,
+        "named": [
+            "Dario Amodei",
+            "Daniela Amodei",
+            "Jack Clark",
+            "Jared Kaplan",
+            "Christopher Olah",
+            "Sam McCandlish",
+            "Tom Brown",
+        ],
+        "note": None,
+    },
+    ("jack-clark", "ANT"): {
+        "role": "Co-Founder",
+        "role_detail": "Co-Founder & Head of Policy",
+        "divisor": 7,
+        "named": [
+            "Dario Amodei",
+            "Daniela Amodei",
+            "Jack Clark",
+            "Jared Kaplan",
+            "Christopher Olah",
+            "Sam McCandlish",
+            "Tom Brown",
+        ],
+        "note": None,
+    },
+    ("jared-kaplan", "ANT"): {
+        "role": "Co-Founder",
+        "role_detail": "Co-Founder & Chief Science Officer",
+        "divisor": 7,
+        "named": [
+            "Dario Amodei",
+            "Daniela Amodei",
+            "Jack Clark",
+            "Jared Kaplan",
+            "Christopher Olah",
+            "Sam McCandlish",
+            "Tom Brown",
+        ],
+        "note": None,
+    },
+    ("christopher-olah", "ANT"): {
+        "role": "Co-Founder",
+        "role_detail": "Co-Founder & Interpretability Lead",
+        "divisor": 7,
+        "named": [
+            "Dario Amodei",
+            "Daniela Amodei",
+            "Jack Clark",
+            "Jared Kaplan",
+            "Christopher Olah",
+            "Sam McCandlish",
+            "Tom Brown",
+        ],
+        "note": None,
+    },
+    ("sam-mccandlish", "ANT"): {
+        "role": "Co-Founder",
+        "role_detail": "Co-Founder & CTO",
+        "divisor": 7,
+        "named": [
+            "Dario Amodei",
+            "Daniela Amodei",
+            "Jack Clark",
+            "Jared Kaplan",
+            "Christopher Olah",
+            "Sam McCandlish",
+            "Tom Brown",
+        ],
+        "note": None,
+    },
+    ("tom-brown", "ANT"): {
+        "role": "Co-Founder",
+        "role_detail": "Co-Founder & Chief Compute Officer",
+        "divisor": 7,
+        "named": [
+            "Dario Amodei",
+            "Daniela Amodei",
+            "Jack Clark",
+            "Jared Kaplan",
+            "Christopher Olah",
+            "Sam McCandlish",
+            "Tom Brown",
+        ],
+        "note": None,
+    },
+    ("krishna-rao", "ANT"): {
+        "role": "Executive / Builder",
+        "role_detail": "Chief Financial Officer",
+        "divisor": 1,
+        "named": ["Krishna Rao"],
+        "note": None,
+    },
+    # Key Executives & Recovered Founders
+    ("bret-johnsen", "SPCX"): {
+        "role": "Executive / Builder",
+        "role_detail": "Chief Financial Officer, SpaceX",
+        "divisor": 1,
+        "named": ["Bret Johnsen"],
+        "note": None,
+    },
+    ("shyam-sankar", "PLTR"): {
+        "role": "Executive / Builder",
+        "role_detail": "CTO & Early Employee (#13)",
+        "divisor": 1,
+        "named": ["Shyam Sankar"],
+        "note": None,
+    },
+    ("herald-chen", "APP"): {
+        "role": "Executive / Builder",
+        "role_detail": "Former President & CFO (led 2021 IPO)",
+        "divisor": 1,
+        "named": ["Herald Chen"],
+        "note": None,
+    },
+    ("vasily-shikin", "APP"): {
+        "role": "Executive / Builder",
+        "role_detail": "Chief Technology Officer",
+        "divisor": 1,
+        "named": ["Vasily Shikin"],
+        "note": None,
+    },
+    ("j-tomilson-hill", "BX"): {
+        "role": "Executive / Builder",
+        "role_detail": "Former Vice Chairman & BAAM CEO",
+        "divisor": 1,
+        "named": ["J. Tomilson Hill"],
+        "note": None,
+    },
+    ("peter-gassner", "VEEV"): {
+        "role": "Founder",
+        "role_detail": "Founder & CEO (Veeva Systems)",
+        "divisor": 1,
+        "named": ["Peter Gassner"],
+        "note": None,
+    },
+    ("todd-mckinnon", "OKTA"): {
+        "role": "Co-Founder",
+        "role_detail": "Co-Founder & CEO (Okta)",
+        "divisor": 1,
+        "named": ["Todd McKinnon"],
+        "note": None,
+    },
+    ("jitendra-mohan", "ALAB"): {
+        "role": "Co-Founder",
+        "role_detail": "Co-Founder & CEO (Astera Labs)",
+        "divisor": 2,
+        "named": ["Jitendra Mohan", "Sanjay Gajendra"],
+        "note": None,
+    },
+    ("sanjay-gajendra", "ALAB"): {
+        "role": "Co-Founder",
+        "role_detail": "Co-Founder & COO (Astera Labs)",
+        "divisor": 2,
+        "named": ["Jitendra Mohan", "Sanjay Gajendra"],
+        "note": None,
+    },
+    ("jeff-lawson", "TWLO"): {
+        "role": "Co-Founder",
+        "role_detail": "Co-Founder & Former CEO (Twilio)",
+        "divisor": 1,
+        "named": ["Jeff Lawson"],
+        "note": None,
+    },
+    ("chip-wilson", "LULU"): {
+        "role": "Founder",
+        "role_detail": "Founder & Former CEO (Lululemon)",
+        "divisor": 1,
+        "named": ["Chip Wilson"],
+        "note": None,
+    },
+    ("charles-ergen", "ECHO"): {
+        "role": "Co-Founder",
+        "role_detail": "Co-Founder & Chairman (EchoStar)",
+        "divisor": 1,
+        "named": ["Charles Ergen"],
+        "note": None,
+    },
+    ("herb-simon", "SPG"): {
+        "role": "Co-Founder",
+        "role_detail": "Co-Founder & Chairman Emeritus",
+        "divisor": 1,
+        "named": ["Herb Simon"],
+        "note": None,
+    },
+    ("john-colgrove", "P"): {
+        "role": "Co-Founder",
+        "role_detail": "Co-Founder & Chief Visionary Officer",
+        "divisor": 1,
+        "named": ["John Colgrove"],
+        "note": None,
+    },
+    ("vivek-ramaswamy", "ROIV"): {
+        "role": "Founder",
+        "role_detail": "Founder (Roivant Sciences)",
+        "divisor": 1,
+        "named": ["Vivek Ramaswamy"],
+        "note": None,
+    },
 }
 
 # Explicit exclusions where Forbes links a ticker via M&A rollover, passive portfolio, or data quirk.
@@ -958,6 +1177,42 @@ EXPLICIT_EXCLUSIONS: dict[tuple[str, str], str] = {
     ("arvid-lunnemark", "SPCX"): "Forbes API data artifact; Cursor AI co-founder (not SpaceX).",
     ("michael-truell", "SPCX"): "Forbes API data artifact; Cursor AI co-founder (not SpaceX).",
     ("sualeh-asif", "SPCX"): "Forbes API data artifact; Cursor AI co-founder (not SpaceX).",
+    ("jaan-tallinn", "ANT"): "Early investor (led Series A); Skype co-founder, not an Anthropic co-founder.",
+    ("eric-schmidt", "ANT"): "Early investor stake in Anthropic; not an Anthropic founder or executive.",
+    ("hussain-sajwani", "ANT"): "Real estate developer (DAMAC) with investor stake in Anthropic.",
+    ("michael-moritz", "GOOGL"): "Venture capital investment (Sequoia Capital).",
+    ("douglas-leone", "GOOGL"): "Venture capital investment (Sequoia Capital).",
+    ("douglas-leone", "NOW"): "Venture capital investment (Sequoia Capital).",
+    ("eduardo-vivas", "APP"): "Pre-IPO investor & board member; not an AppLovin co-founder.",
+    ("hao-tang", "APP"): "Pre-IPO investor in AppLovin; not a co-founder or operating executive.",
+    ("ling-tang", "APP"): "Pre-IPO investor in AppLovin; not a co-founder or operating executive.",
+    ("stewart-horejsi", "BRK.B"): "Individual public market investor in Berkshire Hathaway since 1980, not a founder or executive.",
+    ("catherine-phillips", "SHOP"): "Early angel investor in Shopify; not a founder or operating executive.",
+    ("john-phillips", "SHOP"): "Early angel investor & former board director of Shopify; not a founder or executive.",
+    ("sam-altman", "RDDT"): "Venture/angel investor & former board director of Reddit; not a founder or executive.",
+    ("maky-zanganeh", "ABBV"): "Shares received from AbbVie's 2015 acquisition of Pharmacyclics (M&A rollover).",
+    ("ryan-cohen", "C"): "Passive personal investment portfolio holding.",
+    ("michael-patterson", "BLK"): "Shares received from BlackRock's acquisition of HPS Investment Partners.",
+    ("susan-alfond", "BRK.B"): "Shares received from Berkshire Hathaway's 1993 acquisition of Dexter Shoe (M&A rollover).",
+    ("ted-alfond", "BRK.B"): "Shares received from Berkshire Hathaway's 1993 acquisition of Dexter Shoe (M&A rollover).",
+    ("bill-alfond", "BRK.B"): "Shares received from Berkshire Hathaway's 1993 acquisition of Dexter Shoe (M&A rollover).",
+    ("drayton-mclane-jr", "WMT"): "Shares received from Walmart's 1990 acquisition of McLane Company (M&A rollover).",
+    ("edward-bass", "XOM"): "Shares received from ExxonMobil's 2017 acquisition of Bass family oil assets (M&A rollover).",
+    ("lee-bass", "XOM"): "Shares received from ExxonMobil's 2017 acquisition of Bass family oil assets (M&A rollover).",
+    ("sid-bass", "XOM"): "Shares received from ExxonMobil's 2017 acquisition of Bass family oil assets (M&A rollover).",
+    ("peter-kellogg", "GS"): "Shares received from Goldman Sachs's 2000 acquisition of Spear, Leeds & Kellogg (M&A rollover).",
+    ("roberto-hernandez-ramirez", "C"): "Shares received from Citigroup's 2001 acquisition of Banamex (M&A rollover).",
+    ("herbert-allen-jr", "KO"): "Investment banker, board director, and portfolio investor.",
+    ("stanley-hubbard", "T"): "Stake via DirecTV / passive portfolio holding, not an AT&T founder or executive.",
+    ("finn-rausing", "LIN"): "Tetra Pak heir; passive family-office portfolio holding.",
+    ("jorn-rausing", "LIN"): "Tetra Pak heir; passive family-office portfolio holding.",
+    ("kirsten-rausing", "LIN"): "Tetra Pak heir; passive family-office portfolio holding.",
+    ("finn-rausing", "IFF"): "Tetra Pak heir; passive family-office portfolio holding.",
+    ("jorn-rausing", "IFF"): "Tetra Pak heir; passive family-office portfolio holding.",
+    ("kirsten-rausing", "IFF"): "Tetra Pak heir; passive family-office portfolio holding.",
+    ("rakesh-gangwal", "LUV"): "Co-founder of IndiGo; public market / activist investor in Southwest Airlines.",
+    ("tilman-fertitta", "WYNN"): "Minority / activist public market investor in Wynn Resorts, not a founder or executive.",
+    ("len-blavatnik", "CEG"): "Access Industries investment holding, not a Constellation Energy founder or executive.",
     ("michael-dell", "AVGO"): "Shares received from Broadcom's 2023 acquisition of VMware; passive/rollover equity.",
     ("larry-ellison", "TSLA"): "Early board member & investor stake, not a founder/operator of Tesla.",
     ("larry-ellison", "SPCX"): "Passive minority investment in SpaceX.",
@@ -1032,6 +1287,7 @@ PASSIVE_SOURCE_HINTS = (
     "money management",
     "hedge fund",
     "private equity",
+    "investment banking",
     "real estate",
     "liquor",
     "beer",
@@ -1041,11 +1297,30 @@ PASSIVE_SOURCE_HINTS = (
     "music",
 )
 
+STRICT_INVESTOR_SOURCE_HINTS = (
+    "venture capital",
+    "investments",
+    "hedge fund",
+    "money management",
+    "investment banking",
+)
 
-def fetch_text(url: str, ua: str = UA_BROWSER, timeout: int = 20) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": ua})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", "ignore")
+
+def fetch_text(url: str, ua: str = UA_BROWSER, timeout: int = 20, retries: int = 3) -> str:
+    last_exc: Exception | None = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": ua})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read().decode("utf-8", "ignore")
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_exc = exc
+            if isinstance(exc, urllib.error.HTTPError) and exc.code in (400, 404):
+                raise
+            if attempt + 1 < retries:
+                time.sleep(0.8 * (attempt + 1))
+    assert last_exc is not None
+    raise last_exc
 
 
 def normalize_ticker(sym: str) -> str:
@@ -1184,40 +1459,63 @@ def fetch_forbes_rtb() -> tuple[list[dict[str, Any]], str | None]:
     print("[2/5] Fetching live Forbes Real-Time Billionaires...")
     persons: list[dict[str, Any]] = []
     forbes_ts: str | None = None
-    for start in range(0, 4000, 500):
+    for start in range(0, 4500, 500):
         url = f"https://www.forbes.com/forbesapi/person/rtb/0/position/true.json?limit=500&start={start}"
-        for attempt in range(3):
-            try:
-                data = json.loads(fetch_text(url, ua=UA_BROWSER, timeout=25))
-                plist = data.get("personList", {})
-                if not forbes_ts and plist.get("personsLists"):
-                    ts_ms = plist["personsLists"][0].get("timestamp")
-                    if ts_ms:
-                        forbes_ts = dt.datetime.fromtimestamp(
-                            ts_ms / 1000, tz=dt.timezone.utc
-                        ).isoformat()
-                chunk = plist.get("personsLists", [])
-                if not chunk:
-                    print(f"  -> Reached end at {len(persons)} billionaires.")
-                    return persons, forbes_ts
-                persons.extend(chunk)
-                break
-            except Exception as exc:
-                if attempt == 2:
-                    print(f"  Warning: Forbes page start={start} failed ({exc}); stopping pagination.")
-                    return persons, forbes_ts
-                time.sleep(1.0 * (attempt + 1))
+        data = json.loads(fetch_text(url, ua=UA_BROWSER, timeout=25, retries=3))
+        plist = data.get("personList", {})
+        if not forbes_ts and plist.get("personsLists"):
+            ts_ms = plist["personsLists"][0].get("timestamp")
+            if ts_ms:
+                forbes_ts = dt.datetime.fromtimestamp(
+                    ts_ms / 1000, tz=dt.timezone.utc
+                ).isoformat()
+        chunk = plist.get("personsLists", [])
+        if not chunk:
+            print(f"  -> Reached end at {len(persons)} billionaires.")
+            return persons, forbes_ts
+        persons.extend(chunk)
     return persons, forbes_ts
 
 
 def clean_company_tokens(name: str) -> list[str]:
     cleaned = re.sub(
-        r"\b(inc|corp|corporation|company|co|holdings|group|technologies|technology|platforms|systems|international|limited|ltd|plc|sa|nv|class [abc])\b",
+        r"\b(inc|corp|corporation|company|co|holdings|group|technologies|technology|platforms|systems|international|limited|ltd|plc|sa|nv|pbc|the|and|class [abc])\b",
         " ",
         name.lower(),
     )
     tokens = [t for t in re.findall(r"[a-z0-9]{4,}", cleaned)]
     return tokens
+
+
+HEIR_RE = re.compile(
+    r"\b("
+    r"inherited|inheritance|heir|heirs|heiress|widow|widower|late husband|late wife|"
+    r"divorce settlement|founded by (his|her|their) (father|mother|grandfather|grandmother|parents|uncle)|"
+    r"grandson of|granddaughter of|son of (the )?founder|daughter of (the )?founder"
+    r")\b"
+)
+
+INVESTOR_SENTENCE_RE = re.compile(
+    r"\b("
+    r"pre-ipo investor|early investor|angel investor|venture investor|tech investor|"
+    r"early bet on|invested in|funding round|venture capital|hedge fund|"
+    r"one of (?:the )?(?:eight|seven|six|five|four|three|\d+) billionaires from|"
+    r"including the company'?s co-?founder"
+    r")\b"
+)
+
+
+def _mentions_company(text: str, tokens: list[str], ticker: str, raw_text: str = "") -> bool:
+    """Word-boundary match on company name tokens or unambiguous ticker symbols."""
+    for tok in tokens:
+        if re.search(rf"\b{re.escape(tok)}\b", text):
+            return True
+    # Only match ticker if >= 3 chars AND it appears as an exact uppercase ticker in raw text
+    # (prevents 'ANT' matching 'giant', 'NOW' matching 'now', 'C'/'T'/'P' matching single letters).
+    if len(ticker) >= 3 and raw_text:
+        if re.search(rf"\b{re.escape(ticker)}\b", raw_text):
+            return True
+    return False
 
 
 def classify_match(
@@ -1247,63 +1545,60 @@ def classify_match(
         )
 
     worth_usd = (person.get("finalWorth") or 0) * 1e6
-    source_str = (person.get("source") or "").lower()
-    bio_text = " ".join(
-        [source_str]
-        + [b.lower() for b in (person.get("bios") or [])]
-        + [a.lower() for a in (person.get("abouts") or [])]
-    )
+    source_raw = person.get("source") or ""
+    source_str = source_raw.lower()
+    bios_list = [b for b in (person.get("bios") or []) if isinstance(b, str)]
+    abouts_list = [a for a in (person.get("abouts") or []) if isinstance(a, str)]
+    raw_bio_text = " ".join([source_raw] + bios_list)
+    bio_text = raw_bio_text.lower()
+    full_text = " ".join([bio_text] + [a.lower() for a in abouts_list])
 
     tokens = clean_company_tokens(company_name)
-    name_mentioned = any(tok in bio_text for tok in tokens) or (ticker.lower() in bio_text)
+    name_mentioned = _mentions_company(full_text, tokens, ticker, raw_bio_text)
     stake_ratio = (stake_usd / worth_usd) if worth_usd > 0 else 0.0
 
-    # Filter out passive investors / M&A / minor portfolio holdings
+    # Filter out passive investors / VCs / hedge funds / minor portfolio holdings
+    is_strict_investor = any(hint in source_str for hint in STRICT_INVESTOR_SOURCE_HINTS)
     is_passive_source = any(hint in source_str for hint in PASSIVE_SOURCE_HINTS)
+
+    # Check whether the bio describes this person as an investor in the company rather than a builder
+    bio_sentences = re.split(r"[.;\n]+", bio_text)
+    raw_sentences = re.split(r"[.;\n]+", raw_bio_text)
+    is_cofounder = False
+    is_founder = False
+    is_explicit_investor_in_co = False
+    for idx, sent in enumerate(bio_sentences):
+        raw_sent = raw_sentences[idx] if idx < len(raw_sentences) else ""
+        if not _mentions_company(sent, tokens, ticker, raw_sent):
+            continue
+        if INVESTOR_SENTENCE_RE.search(sent):
+            is_explicit_investor_in_co = True
+            continue
+        if re.search(r"\b(cofound|co-found|co-created|cofounder|co-founder)\b", sent):
+            is_cofounder = True
+        elif re.search(r"\b(founded|founder|started|launched)\b", sent):
+            is_founder = True
+
+    if is_strict_investor and not (is_founder or is_cofounder):
+        return (False, "", "", 1, [], None, "passive_investment")
+
+    if is_explicit_investor_in_co and not (is_founder or is_cofounder):
+        return (False, "", "", 1, [], None, "passive_investment")
+
     if not name_mentioned and (is_passive_source or stake_ratio < 0.35):
         return (False, "", "", 1, [], None, "passive_investment")
 
-    # Also filter tiny incidental stakes (<$100M or <5% of net worth) if not clearly linked
+    # Also filter tiny incidental stakes (<$50M or <5% of net worth) if not clearly linked
     if stake_usd < 50e6 or (stake_ratio < 0.05 and not name_mentioned):
         return (False, "", "", 1, [], None, "passive_investment")
 
     self_made = person.get("selfMade") is True
     sm_rank = person.get("selfMadeRank")
-    is_heir_text = any(
-        kw in bio_text
-        for kw in (
-            "inherited",
-            "heir",
-            "son of",
-            "daughter of",
-            "grandson",
-            "granddaughter",
-            "widow",
-            "widower",
-            "founded by his father",
-            "founded by her father",
-            "founded by his grandfather",
-            "late husband",
-            "divorce",
-        )
-    )
+    # Only evaluate heir cues on primary bio/source text with strict word boundaries
+    is_heir_text = bool(HEIR_RE.search(bio_text))
 
-    if not self_made or is_heir_text or (sm_rank is not None and sm_rank <= 5):
+    if not self_made or (sm_rank is not None and sm_rank <= 5) or (is_heir_text and not (is_founder or is_cofounder)):
         return (True, "Family / Heir", "Family Stakeholder / Heir", 1, [person.get("personName", "")], None, None)
-
-    # Require same-sentence co-occurrence of company token (or ticker) + founding verb so founders of
-    # OTHER companies (e.g. WhatsApp/Netscape/Tableau) are never mislabeled as founders of AAPL/META/CRM.
-    sentences = re.split(r"[.;\n]+", bio_text)
-    is_cofounder = False
-    is_founder = False
-    for sent in sentences:
-        has_company = any(tok in sent for tok in tokens) or bool(re.search(rf"\b{re.escape(ticker.lower())}\b", sent))
-        if not has_company:
-            continue
-        if any(kw in sent for kw in ("cofound", "co-found", "co-created", "cofounder")):
-            is_cofounder = True
-        elif any(kw in sent for kw in ("founded", "founder", "started", "launched")):
-            is_founder = True
 
     if is_cofounder:
         return (True, "Co-Founder", "Co-Founder", 1, [person.get("personName", "")], None, None)
@@ -1605,10 +1900,15 @@ def main() -> int:
         p = item["person"]
         uri = p.get("uri")
         name = p.get("personName") or p.get("name")
-        sq_img = p.get("squareImage") or ""
+        sq_img = (p.get("squareImage") or "").strip()
         has_forbes_img = bool(p.get("imageExists")) and bool(sq_img) and ("no-pic" not in sq_img.lower())
-        if has_forbes_img and sq_img.startswith("//"):
-            sq_img = "https:" + sq_img
+        if has_forbes_img:
+            if sq_img.startswith("//"):
+                sq_img = "https:" + sq_img
+            elif sq_img.startswith("http://"):
+                sq_img = "https://" + sq_img[len("http://"):]
+            if not sq_img.startswith("https://"):
+                has_forbes_img = False
         portrait_url = sq_img if has_forbes_img else None
         portrait_source = "forbes" if has_forbes_img else None
 
@@ -1708,8 +2008,8 @@ def main() -> int:
                 "selfMade": p.get("selfMade"),
                 "selfMadeRank": p.get("selfMadeRank"),
                 "philanthropyScore": p.get("philanthropyScore"),
-                "bios": p.get("bios") or [],
-                "abouts": p.get("abouts") or [],
+                "bios": (p.get("bios") or [])[:4],
+                "abouts": (p.get("abouts") or [])[:2],
                 "primaryRole": primary_role,
                 "isFounder": primary_role in ("Founder", "Co-Founder"),
                 "isBuilder": primary_role in ("Founder", "Co-Founder", "Executive / Builder"),
@@ -1750,11 +2050,11 @@ def main() -> int:
             for fut in concurrent.futures.as_completed(fmap):
                 rec = fmap[fut]
                 url = fut.result()
-                if url:
+                if url and url.startswith("https://"):
                     rec["portraitUrl"] = url
                     rec["portraitSource"] = "wikimedia"
 
-    # Compute unique matched company totals
+    # Compute unique matched company totals & total S&P 500 market cap
     seen_company_mcap: dict[str, int] = {}
     seen_company_emp: dict[str, int] = {}
     for r in people_records:
@@ -1763,6 +2063,15 @@ def main() -> int:
             if a["employees"]:
                 seen_company_emp[a["ticker"]] = a["employees"]
 
+    sp500_total_mcap = round(
+        sum(
+            float(u.get("market_cap") or 0.0)
+            for u in universe.values()
+            if "S&P 500" in (u.get("indices") or [])
+        )
+    )
+
+    generated_at = dt.datetime.now(tz=dt.timezone.utc).isoformat()
     payload = {
         "summary": {
             **counts,
@@ -1772,17 +2081,25 @@ def main() -> int:
             "buildersCount": sum(1 for r in people_records if r["isBuilder"]),
             "matchedCompaniesCount": len(seen_company_mcap),
             "totalUniqueMarketCapUsd": sum(seen_company_mcap.values()),
+            "sp500TotalMarketCapUsd": sp500_total_mcap,
             "totalUniqueEmployees": sum(seen_company_emp.values()),
-            "generatedAt": dt.datetime.now(tz=dt.timezone.utc).isoformat(),
+            "generatedAt": generated_at,
             "forbesTimestamp": forbes_ts,
         },
         "people": people_records,
     }
 
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT_PATH, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
+    def atomic_write_json(path: Path, data: Any, *, compact: bool = False) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(path.suffix + ".tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            if compact:
+                json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+            else:
+                json.dump(data, f, indent=2, ensure_ascii=False)
+        os.replace(tmp, path)
 
+    atomic_write_json(OUT_PATH, payload, compact=True)
     print(f"Wrote {OUT_PATH} ({OUT_PATH.stat().st_size // 1024} KB)")
 
     # Append/update today's compact point in public/data/history.json
@@ -1804,10 +2121,29 @@ def main() -> int:
             "startDate": sorted_days[0]["date"] if sorted_days else None,
             "days": sorted_days,
         }
-        HISTORY_PATH.write_text(json.dumps(history_out, indent=2), encoding="utf-8")
+        atomic_write_json(HISTORY_PATH, history_out, compact=True)
         print(f"Updated {HISTORY_PATH} ({len(sorted_days)} daily points)")
     except Exception as exc:
         print(f"Warning: could not update history.json ({exc})")
+
+    # Keep public/sitemap.xml <lastmod> fresh for search engines
+    try:
+        sitemap_path = ROOT_DIR / "public" / "sitemap.xml"
+        today_date = generated_at[:10]
+        sitemap_xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            "  <url>\n"
+            "    <loc>https://wealthcreatedforothers.com/</loc>\n"
+            f"    <lastmod>{today_date}</lastmod>\n"
+            "    <changefreq>daily</changefreq>\n"
+            "    <priority>1.0</priority>\n"
+            "  </url>\n"
+            "</urlset>\n"
+        )
+        sitemap_path.write_text(sitemap_xml, encoding="utf-8")
+    except Exception as exc:
+        print(f"Warning: could not update sitemap.xml ({exc})")
     print(
         f"Summary: {payload['summary']['matchedPeopleCount']} people "
         f"({payload['summary']['foundersCount']} founders, {payload['summary']['buildersCount']} builders), "

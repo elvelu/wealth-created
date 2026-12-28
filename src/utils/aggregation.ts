@@ -126,6 +126,7 @@ function makeTeamEntry(key: string, membersRaw: PersonEntry[]): DisplayEntry {
     multiplierNetWorth,
     multiplierDirectEquity,
     teamWeightPct: null,
+    teamWeightEqPct: null,
     teamMembersCount: members.length,
     totalEmployees,
     totalRevenueUsd,
@@ -183,6 +184,7 @@ function makeIndividualEntry(
       multiplierNetWorth: teamMultNw,
       multiplierDirectEquity: teamMultEq,
       teamWeightPct: Number((weightNw * 100).toFixed(1)),
+      teamWeightEqPct: Number((weightEq * 100).toFixed(1)),
       teamMembersCount: teamMembers.length,
       totalEmployees: person.totalEmployees,
       totalRevenueUsd: person.totalRevenueUsd,
@@ -224,6 +226,7 @@ function makeIndividualEntry(
     multiplierNetWorth: multNw,
     multiplierDirectEquity: multEq,
     teamWeightPct: null,
+    teamWeightEqPct: null,
     teamMembersCount: 1,
     totalEmployees: person.totalEmployees,
     totalRevenueUsd: person.totalRevenueUsd,
@@ -234,6 +237,55 @@ function makeIndividualEntry(
     rankDeltaNetWorth: 0,
     rankDeltaDirectEquity: 0,
     excludedHoldings: person.excludedHoldings,
+  };
+}
+
+/**
+ * Compute per-company Market Cap, Kept, and Wealth Created for a profile drawer card
+ * so that multi-ticker founders (e.g., Elon Musk across SPCX + TSLA) allocate total net worth
+ * proportionally across their attributed firms and sum cleanly to the headline KPI.
+ */
+export function getCompanyAttributionMath(
+  entry: DisplayEntry,
+  attr: CompanyAttribution,
+  basis: 'netWorth' | 'directEquity',
+  groupingMode: GroupingMode,
+): { marketCapUsd: number; keptUsd: number; createdUsd: number } {
+  const rawWeightPct = basis === 'netWorth' ? entry.teamWeightPct : entry.teamWeightEqPct;
+  const weight = groupingMode === 'individuals' && rawWeightPct != null ? rawWeightPct / 100 : 1;
+  const attrMarketCap = Math.round(attr.marketCapUsd * weight);
+
+  if (entry.attributions.length === 1) {
+    const keptUsd = basis === 'netWorth' ? entry.keptNetWorthUsd : entry.keptDirectEquityUsd;
+    const createdUsd =
+      basis === 'netWorth' ? entry.wealthCreatedNetWorthUsd : entry.wealthCreatedDirectEquityUsd;
+    return { marketCapUsd: attrMarketCap, keptUsd, createdUsd };
+  }
+
+  if (basis === 'directEquity') {
+    const attrKept = Math.min(attr.personalStakeUsd, attrMarketCap);
+    return {
+      marketCapUsd: attrMarketCap,
+      keptUsd: attrKept,
+      createdUsd: Math.max(0, attrMarketCap - attrKept),
+    };
+  }
+
+  // Allocate Total Net Worth across multiple tickers proportionally by direct stake (or market cap fallback)
+  const totalDirectStake = entry.attributions.reduce((acc, a) => acc + a.personalStakeUsd, 0);
+  const totalCap = entry.attributions.reduce((acc, a) => acc + a.marketCapUsd, 0);
+  const share =
+    totalDirectStake > 0
+      ? attr.personalStakeUsd / totalDirectStake
+      : totalCap > 0
+        ? attr.marketCapUsd / totalCap
+        : 1 / entry.attributions.length;
+
+  const allocatedKept = Math.min(Math.round(entry.keptNetWorthUsd * share), attrMarketCap);
+  return {
+    marketCapUsd: attrMarketCap,
+    keptUsd: allocatedKept,
+    createdUsd: Math.max(0, attrMarketCap - allocatedKept),
   };
 }
 

@@ -14,6 +14,7 @@ export type SortKey =
   | 'employees'
   | 'netWorth'
   | 'rankDelta';
+export type SortDirection = 'desc' | 'asc';
 
 export interface CompanyAttribution {
   ticker: string;
@@ -105,6 +106,7 @@ export interface DisplayEntry {
   multiplierNetWorth: number;
   multiplierDirectEquity: number;
   teamWeightPct: number | null;
+  teamWeightEqPct: number | null;
   teamMembersCount: number;
   totalEmployees: number;
   totalRevenueUsd: number;
@@ -128,6 +130,7 @@ export interface IndexSummary {
   buildersCount: number;
   matchedCompaniesCount: number;
   totalUniqueMarketCapUsd: number;
+  sp500TotalMarketCapUsd?: number;
   totalUniqueEmployees: number;
   generatedAt: string;
   forbesTimestamp: string | null;

@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "refresh-data": "python scripts/fetch_data.py"
+    "test": "node --test tests/wealth.test.ts && python3 -m unittest discover -s tests -p 'test_*.py'",
+    "refresh-data": "python3 scripts/fetch_data.py && python3 scripts/audit_data.py",
+    "audit-data": "python3 scripts/audit_data.py"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",
